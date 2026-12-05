@@ -204,7 +204,9 @@ None of the output pins are boot pins, and the modules stay off while the ESP32 
 (**12V disconnected**), open the page in Chrome or Edge, and use **Install the firmware from this page**:
 it asks how many straps, 12V or USB, and what each strap is on, detects the board, installs the right
 firmware, then sends your answers (strap names, max power, trickle, box name) over the same cable. You
-finish on your phone (section 8). No Arduino IDE and no passwords in files.
+finish on your phone (section 8). Leave the page open with the box plugged in: each step ticks off as it's
+done, and the last one ticks once the box has joined your WiFi, with its address. No Arduino IDE and no
+passwords in files.
 
 **Or build it yourself** (for changes to the code). The firmware is one Arduino sketch,
 `firmware/adc/`. It builds for the original ESP32, the ESP32-C3, S3 and S2 and picks the right pins for

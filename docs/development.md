@@ -114,6 +114,17 @@ The box answers `ADCSET OK {settings}` (including whether setup is done) and res
 channel count changed. `ADCINFO` reads the settings without changing them. **Check my board** reads the
 chip, flash size and USB type and says whether a board will work.
 
+After `ADCSET OK` the page keeps the port open and listens for the box's log lines: `# Setup saved` once
+the phone setup is saved, then `# WiFi connected: http://NAME.local or http://IP` once it has joined the home
+WiFi, which ticks off the last step and shows a final panel. The port stays open because reopening it
+resets an original ESP32 (DTR/RTS) mid-setup; on the C3, S3 and S2 the USB link drops when the box restarts,
+so the page waits for it to come back and opens it again. It gives up after 20 minutes, and stops listening
+before any other step uses the port.
+
+The page reuses the port Chrome already allows (`navigator.serial.getPorts()`) when there's exactly one, so
+Chrome doesn't ask each time; **Choose another port** asks again. For that, the install button opens ESP Web
+Tools' `ewt-install-dialog` itself, and its **Next** after an install is changed to **Done** to close it.
+
 Installing from the page needs Chrome or Edge on a computer, and the page served from its own https
 address (or localhost when testing).
 
