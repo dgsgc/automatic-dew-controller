@@ -1,0 +1,22 @@
+# Local secrets (WiFi etc.) - never commit
+secrets.h
+**/secrets.h
+config.local.*
+
+# Build output
+build/
+*.bin
+*.elf
+
+# macOS
+.DS_Store
+
+# Enclosure stand-in parts (fit check only)
+enclosure/out/**/_*.stl
+enclosure/out/_*.stl
+
+# PCB build scratch
+hardware/adc-board/work/
+hardware/adc-board/*.kicad_prl
+# Release images for the install page (built without secrets.h by tools/build_release.sh)
+!docs/guide/firmware/*.bin

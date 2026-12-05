@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wire your Automatic Dew Controller (ADC)</title>
+<meta name="description" content="The numbered wiring diagram, wire checklist, pins and rules for your Automatic Dew Controller (ADC), side by side.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12.5' fill='none' stroke='%2362c3e6' stroke-width='2.6'/%3E%3Cpath d='M16 8c3 4.2 5 7 5 9.6a5 5 0 0 1-10 0C11 15 13 12.2 16 8z' fill='%2362c3e6'/%3E%3C/svg%3E">
+<style>
+/* VOICE: a maker's build sheet, calm and exact: what to buy, how to wire it, how to check it.
+   IDEA: the printed build sheet clipped to the bench; the configurator swaps the sheet for your version.
+   PICTURE: the live, numbered wiring diagram for the chosen version, large, with its parts and checklist.
+   COLOUR and TYPE: the suite's night palette (dark in every theme), ice cyan #62c3e6 as this tool's colour;
+   system font as the suite does, 17px body. LAYOUT: picker over the sheet, parts beside it; guide below. */
+:root{color-scheme:dark;
+ --bg:#0f1216;--panel:#171b21;--panel-2:#1d2229;--line:#2a3038;--text:#e6e9ee;--text-2:#a9b2bf;--muted:#8a94a3;
+ --accent:#62c3e6;--on-accent:#04161d;--ok:#4fb06d;--warn:#f0a530;--alert:#e5534b;--link:#8fd0ec;
+ --r-card:12px;--r-ctl:8px;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg) radial-gradient(1100px 520px at 75% -140px,rgba(98,195,230,.10),transparent 70%) no-repeat;color:var(--text);font:17px/1.55 var(--font);overflow-x:clip}
+a{color:var(--link)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:18px;padding-bottom:18px}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:600;color:var(--text);text-decoration:none}
+.brand svg{width:24px;height:24px;color:var(--accent);flex:none}
+header .suite{color:var(--text-2);font-size:15px;text-decoration:none}.hlinks{display:flex;gap:18px}.crumbs{display:flex;flex-wrap:wrap;gap:6px 8px;font-size:14.5px;color:var(--text-2);margin:0 0 16px}.crumbs a{color:var(--text-2)}.crumbs a:hover{color:var(--text)}.crumbs [aria-current]{color:var(--text)}.sheet{cursor:zoom-in}
+dialog#zoom{width:96vw;height:92vh;max-width:none;max-height:none;padding:0;border:1px solid var(--line);border-radius:var(--r-card);background:var(--panel);color:var(--text);flex-direction:column;overflow:hidden}
+dialog#zoom[open]{display:flex}dialog#zoom::backdrop{background:rgba(5,7,9,.8)}
+.zbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--line);font-size:15px}
+.zctl{display:flex;align-items:center;gap:6px}.zctl button,.zctl a{font:inherit;font-size:15px;min-width:40px;min-height:38px;padding:0 10px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--panel-2);color:var(--text);cursor:pointer;text-decoration:none;display:inline-grid;place-items:center}
+.zctl #zclose{font-size:20px}.zctl output{min-width:52px;text-align:center;font-variant-numeric:tabular-nums;color:var(--text-2)}
+.zview{flex:1;overflow:auto;background:#fff;cursor:grab;touch-action:pan-x pan-y pinch-zoom}.zview.drag{cursor:grabbing}.zview img{display:block;max-width:none;margin:0 auto;user-select:none}
+.pguide{margin:22px 0 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.pguide summary{cursor:pointer;padding:14px 0;list-style-position:inside}.pguide .scroll{padding:0 0 14px}.pguide td:first-child{font-weight:600;white-space:nowrap}.pguide td:last-child{color:var(--text-2)}
+.rulescard{margin:16px 0 22px;border-left:3px solid var(--accent);padding:2px 0 2px 16px}.side+.side{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}.rulescard .rules{margin-top:6px}.sub{margin:26px 0 0}.stepcard{margin:22px 0 0}.stepcard h2{margin:0 0 4px}.sub h3{margin:0 0 8px}table.pins{width:100%;border-collapse:collapse;font-size:14.5px}table.pins td{padding:5px 0;border-top:1px solid var(--line)}table.pins td:last-child{text-align:right;font-weight:600;white-space:nowrap}
+.step{margin:56px 0 0;padding:30px 0 0;border-top:1px solid var(--line);border-bottom:0}#yours.step{margin-top:28px;border-top:0;padding:0}
+.stephead{display:flex;align-items:center;gap:12px;margin:0 0 14px}.stephead h2{margin:0}
+.stepno{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:17px;color:var(--accent);background:rgba(98,195,230,.14);border:1px solid rgba(98,195,230,.4)}
+.step>.card{margin-top:0}.card>h3:first-child,.bomhead h3{margin:0 0 6px}
+.yours{margin:22px 0 0;border-color:rgba(98,195,230,.45)}.yours h2{margin:0 0 4px}.forline{margin:2px 0 10px}.forline b{color:var(--text)}#setup tr.mine td{background:rgba(98,195,230,.08)}#setup tr.mine td:first-child{box-shadow:inset 3px 0 var(--accent)}#setup tr.mine td:first-child::after{content:attr(data-mine);display:block;font-size:13px;font-weight:600;color:var(--accent)}.wiresec{margin:22px 0 0}.wiresec h2{margin:0 0 4px}
+h1{font-size:clamp(32px,4.6vw,48px);line-height:1.08;margin:8px 0 12px;letter-spacing:-.02em;text-wrap:balance;max-width:900px}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 14px;text-wrap:balance}
+h3{font-size:18px;margin:22px 0 6px}
+p{margin:0 0 14px}
+.lead{font-size:clamp(18px,2vw,20px);color:var(--text-2);max-width:760px}
+.mut{color:var(--text-2)}.small{font-size:14px;color:var(--text-2)}
+.label{font-size:12.5px;font-weight:700;letter-spacing:.06em;color:var(--text-2)}
+nav.toc{position:sticky;top:0;z-index:6;background:rgba(15,18,22,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.tocbtn{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 max(4vw,16px);background:none;border:0;color:var(--text);font:inherit;font-size:16px;cursor:pointer;text-align:left}
+.tocbtn b{flex:1;font-weight:600}.tocbtn svg{width:20px;height:20px;color:var(--text-2);transition:transform .15s}.tocbtn[aria-expanded=true] svg{transform:rotate(180deg)}
+.toclist{display:none;flex-direction:column;padding:4px max(4vw,16px) 14px;max-height:calc(100vh - 60px);overflow:auto}
+nav.toc.open{background:#0f1216}nav.toc.open .toclist{display:flex}
+.toclist a{color:var(--text-2);text-decoration:none;font-size:15.5px;padding:7px 10px;border-left:2px solid transparent;border-radius:0 6px 6px 0}
+.toclist a:hover{color:var(--text);background:rgba(255,255,255,.04)}
+.toclist a.on{color:var(--accent);border-left-color:var(--accent);background:rgba(98,195,230,.08)}
+.toclist .label{margin:12px 0 4px 12px}.toclist .tocback{border:0;margin-top:4px;font-size:14.5px}
+@media(min-width:1100px){
+ .layout{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:40px;max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+ .layout main .wrap{padding:0;max-width:none}
+ nav.toc{grid-column:2;grid-row:1;position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);overflow:auto;margin-top:14px;background:none;backdrop-filter:none;border:0;border-left:1px solid var(--line)}
+ .layout main{grid-column:1;grid-row:1}
+ .tocbtn{display:none}
+ .toclist,nav.toc.open .toclist{display:flex;max-height:none;padding:0 0 0 12px}
+ .toclist .tocback{margin-top:0}
+ html{scroll-padding-top:20px}
+}
+section{padding:clamp(36px,5vw,64px) 0;border-bottom:1px solid var(--line)}
+/* configurator */
+.pick{display:flex;flex-wrap:wrap;gap:14px 26px;margin:22px 0 16px;align-items:flex-end}
+.seg{display:flex;flex-direction:column;gap:6px}[hidden]{display:none!important}
+.seg .opts{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-ctl);padding:3px}
+.seg button{font:inherit;font-size:15px;font-weight:600;min-height:40px;padding:6px 16px;border:0;border-radius:6px;background:none;color:var(--text-2);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+.inst{margin:22px 0 0}.inst h2{margin:0 0 6px}.isteps{margin:12px 0 0;padding-left:1.4em;display:grid;gap:12px}.isteps li{padding-left:4px}
+.qs{display:flex;flex-wrap:wrap;gap:12px 22px;margin:10px 0 2px;align-items:flex-end}.qs select,.qs input{font:inherit;font-size:15px;font-weight:600;height:48px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-ctl);background-color:var(--panel);color:var(--text);transition:border-color .15s}.qs select{-webkit-appearance:none;appearance:none;padding-right:42px;cursor:pointer;max-width:100%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23a9b2bf' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:18px}.qs select option,.qs select optgroup{background:var(--panel);color:var(--text)}.qs select option:disabled{color:var(--muted)}.qs input{width:12em}.qs input::placeholder{color:var(--muted);font-weight:400}.qs select:hover,.qs input:hover{border-color:#3a424d}.qs select:focus-visible,.qs input:focus-visible,.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ibtn,esp-web-install-button button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:8px 18px;border:0;border-radius:6px;background:var(--accent);color:var(--on-accent);cursor:pointer;margin:6px 10px 0 0}
+.ires{display:block;margin-top:6px}.ires.ok{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sheetgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+@media(max-width:980px){.sheetgrid{grid-template-columns:minmax(0,1fr)}}
+.sheet{background:#fff;border-radius:var(--r-card);padding:8px;box-shadow:0 24px 60px rgba(0,0,0,.45);overflow:hidden}
+.sheet img{display:block;width:100%;height:auto}
+.sheetcap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:14px;color:var(--text-2)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-card);padding:16px 18px}
+.card+.card{margin-top:14px}
+.pfgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch;margin-top:6px}.pfgrid .card{margin:0}.pfgrid h3{margin:0 0 6px}.pfgrid .steps{padding-left:1.3em;margin:10px 0 12px}
+@media(max-width:820px){.pfgrid{grid-template-columns:minmax(0,1fr)}}
+.bom{margin:18px 0 0}.bomhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px}.bomhead h2{margin:0}
+.bom td:first-child{font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}.bom tr.opt td{color:var(--muted)}.bom tr.opt td:first-child{color:var(--muted);font-weight:400}
+.ibtn.quiet{background:none;border:1px solid var(--line);color:inherit}
+.big{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{border-left:3px solid var(--warn);padding:2px 0 2px 12px;color:var(--text-2);font-size:15px;margin:10px 0 0}
+/* checklist */
+.check{columns:2 340px;column-gap:28px;margin:10px 0 0;padding:0;list-style:none}
+.check li{break-inside:avoid;display:flex;gap:10px;align-items:flex-start;padding:5px 0;font-size:15px}
+.check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--accent);flex:none}
+.check .sw{width:14px;height:10px;border-radius:2px;flex:none;margin-top:7px}
+.check label{cursor:pointer}
+.check input:checked+.sw+label{color:var(--muted);text-decoration:line-through}
+/* text blocks */
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 40px;align-items:start}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.rules{counter-reset:r;list-style:none;padding:0;margin:0}
+.rules li{counter-increment:r;position:relative;padding:10px 0 10px 44px;border-top:1px solid var(--line)}
+.rules li::before{content:counter(r);position:absolute;left:0;top:9px;width:30px;height:30px;border-radius:50%;background:var(--panel-2);border:1px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:14px;color:var(--accent)}
+.rules li:first-child{border-top:0}
+.steps li{margin:0 0 10px}
+.bad li{margin-bottom:8px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--text-2);font-weight:600;font-size:14px}
+.scroll{overflow-x:auto}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;background:var(--panel-2);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.fig{position:relative;height:250px;margin-top:8px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--panel-2);border:1px solid var(--line);color:var(--text-2)}
+footer{padding:36px 0 60px;color:var(--muted);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--text-2)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.sheet img{transition:opacity .2s}}
+
+/* wiring bench: diagram and the list side by side, both in view while wiring */
+.wtop{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:flex-end;margin:18px 0 6px}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:28px;max-width:1640px;margin:18px auto 0;padding:0 max(2vw,16px);align-items:start}
+.dview{position:sticky;top:14px;max-height:calc(100vh - 28px);display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden;background:var(--panel)}
+.dview .zview{flex:1 1 auto;height:var(--zh,70vh);min-height:0}
+.wside>section{padding:0 0 22px;margin:0 0 22px;border-bottom:1px solid var(--line)}.wside>section:last-child{border-bottom:0}
+.wside h2{font-size:21px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.wside h2 .small{font-weight:400}
+.prog{height:6px;background:var(--panel-2);border-radius:3px;overflow:hidden;margin:4px 0 8px}.prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.wside .check{columns:auto}
+.rulesbox summary{cursor:pointer;list-style-position:inside}.rulesbox summary h2{display:inline-flex}
+.wside .rules li{font-size:15px}
+.wnext{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:6px}
+.wnext a.ibtn{text-decoration:none;display:inline-flex;align-items:center;margin:0}
+@media(max-width:1000px){.bench{grid-template-columns:minmax(0,1fr);padding:0}.dview{top:0;height:48vh;z-index:5;border-radius:0;border-left:0;border-right:0}.wside{padding:0 max(4vw,16px)}.dview #ztitle{display:none}.dview .zbar{justify-content:flex-end}}
+.forline{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;width:fit-content;max-width:100%;margin:2px 0 14px;padding:5px 12px 5px 5px;border:1px solid rgba(98,195,230,.45);background:rgba(98,195,230,.08);border-radius:var(--r-ctl);font-size:14px;color:var(--text-2)}.forline b{color:var(--text);font-weight:600}.forline .fortag{background:var(--accent);color:var(--on-accent);font-weight:700;font-size:12px;letter-spacing:.04em;padding:2px 8px;border-radius:5px;text-transform:uppercase}.forline a{color:var(--link)}
+
+/* diagram full width, the wire list and pins below it */
+@media(min-width:1001px){.bench{grid-template-columns:minmax(0,1fr)}.dview{position:static}.wside{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0 40px;margin-top:10px}.wside .check{columns:2;column-gap:28px}.wside .check li{break-inside:avoid}.wside>section,.wcol>section{border-bottom:0}.wcol>section{padding:0 0 22px;margin:0 0 22px;border-bottom:1px solid var(--line)}.wcol>section:last-child{border-bottom:0}}
+.hcrumbs{display:flex;align-items:center;gap:10px;min-width:0;font-size:15px}.hcrumbs .hsep{color:var(--muted)}.hcrumbs>a:not(.brand){color:var(--text-2);text-decoration:none}.hcrumbs>a:not(.brand):hover{color:var(--text)}.hcrumbs [aria-current]{color:var(--text-2);white-space:nowrap}
+main h1:first-of-type,.wrap>h1:first-child{margin-top:22px}
+.hcrumbs>*{white-space:nowrap}
+@media(max-width:600px){.hcrumbs .bname{display:none}.hlinks .suite[href="../"],.hlinks .suite[href="../../"]{display:none}.hcrumbs{gap:8px}header .suite{white-space:nowrap}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap">
+ <nav class="hcrumbs" aria-label="Breadcrumb"><a class="brand" href="../../" aria-label="Automatic Dew Controller"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M16 8c3 4.2 5 7 5 9.6a5 5 0 0 1-10 0C11 15 13 12.2 16 8z" fill="currentColor"/></svg><span class="bname">Automatic Dew Controller</span></a><span class="hsep" aria-hidden="true">›</span><a href="../">Build guide</a><span class="hsep" aria-hidden="true">›</span><span aria-current="page">Wiring</span></nav>
+ <span class="hlinks"><a class="suite" href="../../">What it does</a><a class="suite" href="https://astroimagingtools.com/">Astro imaging tools</a></span>
+</div></header>
+
+<main>
+<div class="wrap">
+ <h1>Wire your Automatic Dew Controller</h1>
+ <p class="lead">The numbered diagram, then the same numbers as a checklist below it. Wire with nothing powered and the ESP32 unplugged from the computer, and keep to the <a href="../#wire">five rules</a>.</p>
+ <p class="forline"><span class="fortag">Your build</span><b class="forwhat"></b><a href="../#yours">Change</a></p>
+ 
+</div>
+
+<div class="bench">
+ <div class="dview" aria-label="Wiring diagram">
+  <div class="zbar"><b id="ztitle">Wiring diagram</b>
+   <span class="zctl"><button type="button" id="zout" aria-label="Zoom out">−</button><output id="zpct">100%</output><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zfit">Fit</button><a id="znew" target="_blank" rel="noopener">New tab</a></span></div>
+  <div class="zview" id="zview"><img id="zimg" alt="" draggable="false" width="1220" height="660"></div>
+ </div>
+
+ <div class="wside">
+  <section id="checklist">
+   <h2>Wires <span class="small" id="ckcount"></span></h2>
+   <div class="prog" aria-hidden="true"><i id="ckbar"></i></div>
+   <p class="small" id="wagos"></p>
+   <ul class="check" id="check"></ul>
+   <p class="small mut">Ticks are kept in this browser for each version. <button type="button" class="pill" id="ckclear" style="cursor:pointer;min-height:32px">Clear ticks</button></p>
+  </section>
+  <div class="wcol">
+  <section>
+   <h2>Pins <span class="small" id="pinsfor"></span></h2>
+   <p class="small">The diagram draws pins by job, not by where they sit on the board. <span id="pinsnote"></span></p>
+   <div class="scroll"><table class="pins" id="pins"><tbody></tbody></table></div>
+  </section>
+  <section>
+   <h2>Next</h2>
+   <p class="small">Before it goes outside, power it up in stages and salt test the sensor.</p>
+   <div class="wnext"><a class="ibtn" href="../#salt">Pre-flight checks</a><a href="../#wire">Back to the build guide</a></div>
+  </section>
+  </div>
+ </div>
+</div>
+</main>
+<footer><div class="wrap">Automatic Dew Controller (ADC) · part of Astro imaging tools · Build at your own risk: these straps draw several amps, so use a fused supply and 20 AWG wire for power and strap leads.</div></footer>
+<script>
+{
+const PINS=[['Sensor SDA','GPIO 21','GPIO 8','GPIO 8','GPIO 8'],['Sensor SCL','GPIO 22','GPIO 9','GPIO 9','GPIO 9'],['Sensor power','3V3','3V3','3V3','3V3'],['CH1 PWM','GPIO 25','GPIO 0','GPIO 4','GPIO 4'],['CH2 PWM','GPIO 26','GPIO 1','GPIO 5','GPIO 5'],['5V in from the buck','VIN','5V','5V','5V (VBUS on the S2 Mini)'],['Strap probes (optional)','GPIO 32 / 33','GPIO 3 / 4','GPIO 1 / 2','GPIO 1 / 2']];
+const COL={'12V':'#d62728','GND':'#7d8590','5V':'#f28e2b','3V3':'#d4a000','SDA':'#1f6fd1','SCL':'#2ca02c','PWM':'#8a3ffc','LOAD':'#8c564b'};
+const CHIPN={devkit:'Original ESP32',c3:'ESP32-C3',s3:'ESP32-S3',s2:'ESP32-S2'};
+// how the pins may be labelled on common boards
+const LABELS={devkit:'NodeMCU-32S boards print them as P21 and so on, and some boards call the 5V pin VIN.',
+ c3:'',
+ s3:'',
+ s2:'On a LOLIN S2 Mini the 5V pin is labelled VBUS.'};
+const BOARD={devkit:'original ESP32',c3:'ESP32-C3',s3:'ESP32-S3',s2:'ESP32-S2'};
+const USES={obj:'Objective',sec:'Secondary',pri:'Primary',guide:'Guide scope',lens:'Lens'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let wiring=null,u=['obj','pri'];
+try{const q=JSON.parse(store.get('adc-qa')||'null');if(q&&Array.isArray(q.u))u=[USES[q.u[0]]?q.u[0]:'obj',USES[q.u[1]]?q.u[1]:'pri'];}catch(e){}
+let st={n:'2',s:'12v',b:'devkit'};
+try{const s=JSON.parse(store.get('adc-pick')||'null');if(s&&(s.n==='1'||s.n==='2')&&s.s&&s.b){st={n:s.n,s:s.s,b:CHIPN[s.b]?s.b:'devkit'};}}catch(e){}
+const key=()=>'wiring-'+st.b+'-'+st.n+'ch-'+st.s;
+const setSeg=(id,v)=>document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v?'true':'false'));
+const what=()=>st.n+' strap'+(st.n>1?'s':'')+' ('+[0,1].slice(0,+st.n).map(i=>USES[u[i]]).join(', ')+') · '+(st.s==='usb'?'USB 5V':'12V')+' · '+CHIPN[st.b];
+
+function progress(){const all=document.querySelectorAll('#check input'),d=document.querySelectorAll('#check input:checked').length;
+ $('ckcount').textContent=all.length?d+' of '+all.length+' done':'';$('ckbar').style.width=all.length?(100*d/all.length)+'%':'0';}
+function checklist(){
+ const w=wiring&&wiring[key()];
+ if(!w){$('check').innerHTML='<li>Loading the wire list…</li>';$('wagos').textContent='';progress();return;}
+ const done=new Set((store.get('adc-ck-'+key())||'').split(',').filter(Boolean));
+ $('wagos').textContent=Object.entries(w.wagos).map(([g,v])=>g+' Wago: wires '+v.wires.join(', ')).join(' · ');
+ $('check').innerHTML=w.wires.map(x=>'<li><input type="checkbox" id="ck'+x.n+'" data-n="'+x.n+'"'+(done.has(String(x.n))?' checked':'')+'><span class="sw" style="background:'+(COL[x.net]||'#888')+'"></span><label for="ck'+x.n+'">'+x.n+'. '+esc(x.text)+'</label></li>').join('');
+ progress();
+}
+$('check').addEventListener('change',()=>{store.set('adc-ck-'+key(),[...document.querySelectorAll('#check input:checked')].map(i=>i.dataset.n).join(','));progress()});
+$('ckclear').addEventListener('click',()=>{store.set('adc-ck-'+key(),'');checklist()});
+
+function render(){
+ const src='../img/'+key()+'.svg';
+ if(!$('zimg').src.endsWith(key()+'.svg')){$('zimg').src=src;$('znew').href=src;}
+ $('zimg').alt='Numbered wiring diagram: '+what();
+ $('ztitle').textContent=what();document.querySelectorAll('.forwhat').forEach(e=>e.textContent=what());
+ const c={devkit:1,c3:2,s3:3,s2:4}[st.b];
+ $('pinsfor').textContent=CHIPN[st.b];$('pinsnote').textContent='A number may be printed as 21, IO21, G21 or GPIO21. '+LABELS[st.b];
+ $('pins').tBodies[0].innerHTML=PINS.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[c])+'</td></tr>').join('');
+    checklist();
+ store.set('adc-pick',JSON.stringify(st));
+}
+
+// ---- the diagram: zoom buttons, Ctrl/pinch-wheel, drag to move, double-click
+const v=$('zview'),img=$('zimg'),W=1220;let H=660,z=1,fitted=true;
+// diagrams differ in height (1 or 2 straps): size from the loaded image
+img.addEventListener('load',()=>{if(img.naturalWidth){H=Math.round(img.naturalHeight*W/img.naturalWidth);size();set(fitted?fit():z);}});
+const fit=()=>Math.min((v.clientWidth-16)/W,(v.clientHeight-16)/H);
+const set=(nz,cx,cy)=>{const r=v.getBoundingClientRect();cx??=r.width/2;cy??=r.height/2;
+ const px=(v.scrollLeft+cx)/(W*z),py=(v.scrollTop+cy)/(H*z);
+ z=Math.min(4,Math.max(.15,nz));img.style.width=Math.round(W*z)+'px';img.style.height=Math.round(H*z)+'px';$('zpct').textContent=Math.round(z*100)+'%';
+ v.scrollLeft=px*W*z-cx;v.scrollTop=py*H*z-cy;};
+const zoom=(nz,cx,cy)=>{fitted=false;set(nz,cx,cy)};
+$('zin').onclick=()=>zoom(z*1.25);$('zout').onclick=()=>zoom(z/1.25);$('zfit').onclick=()=>{fitted=true;set(fit())};
+v.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const r=v.getBoundingClientRect();zoom(z*(e.deltaY<0?1.12:1/1.12),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+let drag=null;
+v.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;drag={x:e.clientX,y:e.clientY,l:v.scrollLeft,t:v.scrollTop};v.classList.add('drag');v.setPointerCapture(e.pointerId)});
+v.addEventListener('pointermove',e=>{if(!drag)return;v.scrollLeft=drag.l-(e.clientX-drag.x);v.scrollTop=drag.t-(e.clientY-drag.y)});
+v.addEventListener('pointerup',()=>{drag=null;v.classList.remove('drag')});
+v.addEventListener('dblclick',e=>{const r=v.getBoundingClientRect();if(z<fit()*1.5)zoom(z*2,e.clientX-r.left,e.clientY-r.top);else{fitted=true;set(fit())}});
+const size=()=>{v.style.setProperty('--zh',Math.round((v.clientWidth-16)*H/W+16)+'px');};
+new ResizeObserver(()=>{size();if(fitted)set(fit())}).observe(v);
+
+render();
+fetch('../img/wiring.json').then(r=>r.ok?r.json():null).then(j=>{wiring=j;checklist()}).catch(()=>{});
+}
+</script>
+</body>
+</html>
