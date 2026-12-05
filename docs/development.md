@@ -58,7 +58,7 @@ The CPU runs at 80 MHz: plenty for the job, and less warmth next to the sensor.
 ## WiFi and setup
 
 - The box joins the saved home WiFi. If there's none, or it isn't found within 20 s, it starts its own
-  hotspot named after the box (page at http://192.168.4.1), password `adc-setup` until changed.
+  hotspot, **ADC-** and the box name (just the name if it already starts with "adc"; page at http://192.168.4.1), password `adc-setup` until changed.
 - **First-time setup:** until setup is done, the hotspot is a captive portal. A DNS server answers every
   name with 192.168.4.1 and unknown addresses (the phones' "am I online?" checks) redirect there, so joining
   the hotspot on a phone opens the setup page. It asks for the box name, home WiFi (from a scan), a hotspot

@@ -12,7 +12,7 @@
 // run at a fixed fallback duty, never off or full.
 //
 // WiFi: joins the home network; if that fails at boot, or none is set yet,
-// it starts its own hotspot named after the box (192.168.4.1). Until setup is
+// it starts its own hotspot, ADC-<box name> (192.168.4.1). Until setup is
 // done the hotspot is a captive portal that opens the setup page on a phone
 // (setup_page.h). Phone page on port 80. Settings, WiFi details and passwords
 // are saved on the board; the install web page sends the strap settings over
@@ -70,7 +70,7 @@
 #define LINK_KEY ""
 #endif
 
-#define FW_VERSION "2.11.0"
+#define FW_VERSION "2.11.1"
 
 // ======================= Fixed configuration =======================
 
@@ -902,11 +902,18 @@ void handleStatus() {
   server.send(200, "application/json", j);
 }
 
+// The hotspot's name: ADC-<box name>, so it stands out in a phone's WiFi list,
+// or the box name alone if it already starts with "adc" (adc-rc6, not ADC-adc-rc6).
+String apName() {
+  return strncasecmp(cfg.name, "adc", 3) == 0 ? String(cfg.name) : "ADC-" + String(cfg.name);
+}
+
 String settingsJson() {
   String j = "{\"name\":\"" + String(cfg.name) + "\",\"fallback\":" + num(cfg.fallbackPct, 0);
   j += ",\"toff\":" + num(cfg.tempOffset);
   j += ",\"nch\":" + String(cfg.nch) + ",\"nchnow\":" + String(NUM_CH) + ",\"maxch\":" + String(MAX_CH);
   j += ",\"setup\":" + String(setupDone ? "true" : "false") + ",\"apdefault\":" + String(strcmp(net.ap, "adc-setup") == 0 ? "true" : "false");
+  j += ",\"hotspot\":\"" + jsonEsc(apName().c_str()) + "\"";
   j += ",\"role\":\"" + String(dlink::roleName(cfg.role)) + "\",\"master\":\"" + String(cfg.master) + "\",\"ch\":[";
   for (int i = 0; i < NUM_CH; i++) {
     const dew::ChannelSettings& c = cfg.ch[i];
@@ -1080,7 +1087,7 @@ void handlePostSetup() {
   setupCheck = net.ssid[0] != 0;
   saveSetup();
   Serial.printf("# Setup saved: %s, %s\n", cfg.name, net.ssid[0] ? net.ssid : "hotspot only");
-  server.send(200, "application/json", "{\"name\":\"" + String(cfg.name) + "\",\"ssid\":\"" + jsonEsc(net.ssid) + "\"}");
+  server.send(200, "application/json", "{\"name\":\"" + String(cfg.name) + "\",\"hotspot\":\"" + jsonEsc(apName().c_str()) + "\",\"ssid\":\"" + jsonEsc(net.ssid) + "\"}");
   restartAt = millis() + 1500;
 }
 
@@ -1212,7 +1219,7 @@ void startWifi() {
 void startAp() {
   WiFi.disconnect(true);
   WiFi.mode(setupDone ? WIFI_AP : WIFI_AP_STA);   // setting up: the station side scans for home WiFi
-  WiFi.softAP(cfg.name, net.ap);   // the hotspot has the box's own name
+  WiFi.softAP(apName().c_str(), net.ap);   // ADC-<box name>
   WiFi.setTxPower(WIFI_TX_POWER);
   wifiState = WIFI_AP_UP;
   if (!setupDone) {   // captive portal: every name looked up on the hotspot is the box
@@ -1222,7 +1229,7 @@ void startAp() {
   }
   linkBegin();   // the mode change stops ESP-NOW: start it on the hotspot
   Serial.printf("# %s: hotspot %s, page at http://%s\n", setupDone ? "No home WiFi" : "Not set up yet",
-                cfg.name, WiFi.softAPIP().toString().c_str());
+                apName().c_str(), WiFi.softAPIP().toString().c_str());
   startServices();
 }
 

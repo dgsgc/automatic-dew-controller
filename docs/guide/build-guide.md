@@ -251,8 +251,8 @@ read 70% in a leaky bag and was accepted.
 
 ## 8. First setup
 
-**On your phone.** A new box runs its own hotspot, named after the box (the name you
-gave it in the installer, e.g. **adc-rc6**; a box never given one is called adc- and the end of its MAC
+**On your phone.** A new box runs its own hotspot: **ADC-** and the name you gave it in the installer (e.g.
+**ADC-newt**; a name that already starts with adc, like **adc-rc6**, is used as it is; a box never given one is called adc- and the end of its MAC
 address), password **adc-setup**. Join it on your phone and the box's setup page opens by itself (if it
 doesn't, open **http://192.168.4.1**). It takes five steps:
 

@@ -54,7 +54,7 @@ summary{cursor:pointer;font-weight:600}
 <label id="linkf" style="display:none">Link key (master/remote) <input type="password" name="link" autocomplete="new-password" placeholder="blank: update password"></label>
  <label id="curl">Current update password <input type="password" name="cur" autocomplete="current-password"></label>
  <p class="mut" id="nstat"></p>
- <p class="mut">Leave a password blank to keep it. The hotspot (named after the box) starts when home WiFi isn't found. The update password allows firmware updates over WiFi. <span id="linkt" style="display:none">The link key must match on every box in a master/remote group.</span> Restart the box to use new details.</p>
+ <p class="mut">Leave a password blank to keep it. The hotspot (ADC- and the box name) starts when home WiFi isn't found. The update password allows firmware updates over WiFi. <span id="linkt" style="display:none">The link key must match on every box in a master/remote group.</span> Restart the box to use new details.</p>
  <p class="row"><button type="submit">Save</button><span class="mut" id="nsaved"></span></p>
  <p class="row"><button type="button" id="rerun">Run setup again</button></p>
  <p class="mut">Brings back the step-by-step setup page (name, WiFi, passwords, straps)<span id="rerunc" style="display:none">; it needs the current update password above</span>.</p>

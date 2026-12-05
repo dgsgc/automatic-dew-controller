@@ -10,7 +10,7 @@ and powers each strap as much as needed. You only need the phone page to check o
 ## The phone page
 
 Open **http://\<box name\>.local** (for example `http://adc-rc6.local`), or the box's IP address. In the
-field with no home WiFi, join the box's own hotspot (it has the **box's name**) and open
+field with no home WiFi, join the box's own hotspot (**ADC-** and the box's name, e.g. ADC-newt; a name that already starts with adc, like adc-rc6, is used as it is) and open
 **http://192.168.4.1**.
 
 The top card shows:
@@ -127,7 +127,7 @@ Keep a sensor on each remote until the link has proven itself over a few damp ni
 
 ## First-time setup
 
-A new box runs its own hotspot, named after the box, password `adc-setup`. Join it on your phone and the
+A new box runs its own hotspot, ADC- and the box name, password `adc-setup`. Join it on your phone and the
 setup page opens by itself (or open http://192.168.4.1). It asks for the box name, your home WiFi, your own
 hotspot and update passwords, and what each strap is on, then the box restarts and joins your WiFi. If it
 can't join, the setup page comes back on the hotspot. **Run setup again** under Network and passwords brings
@@ -140,7 +140,7 @@ Under **Network and passwords** on the box's page:
 | Setting | What it does |
 |---|---|
 | Home WiFi name and password | The network the box joins. With none set, or none found within 20 s of power-up, it starts its own hotspot |
-| Hotspot password | For the box's own hotspot, named after the box (page at http://192.168.4.1). It's `adc-setup` until the setup page changes it |
+| Hotspot password | For the box's own hotspot, ADC- and the box name (page at http://192.168.4.1). It's `adc-setup` until the setup page changes it |
 | Update password | Allows firmware updates over WiFi. Until it's set, updates over WiFi are off |
 | Link key | Signs master/remote packets; every box in a group needs the same one. Blank: the update password |
 

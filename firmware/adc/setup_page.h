@@ -30,6 +30,7 @@ button.go{background:var(--acc);color:#000;font-weight:600}
 .warn{border:1px solid var(--warn);border-radius:8px;padding:8px 10px;font-size:14px;margin:8px 0}
 code,b.addr{font-size:17px;color:var(--acc)}
 [hidden]{display:none!important}
+.after{padding-left:1.3em;margin:8px 0 12px}.after li{margin:0 0 12px}.after button{margin-top:8px}
 </style></head><body>
 <h1>Set up <span id="bn">your box</span></h1>
 <div class="mut">Automatic Dew Controller</div>
@@ -37,7 +38,7 @@ code,b.addr{font-size:17px;color:var(--acc)}
 
 <div class="card step" id="s0">
  <h2>1. Box name</h2>
- <p class="mut">It names the box's web address and its hotspot. Use something you'll recognise, such as the scope it's on.</p>
+ <p class="mut">It names the box's web address, and its hotspot is ADC- and the name. Use something you'll recognise, such as the scope it's on.</p>
  <label for="name">Box name</label><input id="name" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="24">
  <p class="mut" id="namenote"></p>
 </div>
@@ -81,7 +82,7 @@ code,b.addr{font-size:17px;color:var(--acc)}
 </div>
 
 <div class="card" id="done" hidden>
- <h2>Saved</h2>
+ <h2>Saved: nearly there</h2>
  <div id="donetext"></div>
 </div>
 
@@ -201,13 +202,22 @@ async function save(){
  try{r=await fetch('/api/setup',{method:'POST',body:new URLSearchParams(d)});}catch(e){r=null;}
  $('next').disabled=false;
  if(!r||!r.ok){$('saveerr').textContent=r?await r.text():'The box didn\'t answer: try again.';return;}
- const j=await r.json(),url='http://'+j.name+'.local';
+ const j=await r.json(),url='http://'+j.name+'.local',hs=esc(j.hotspot||j.name);
  document.querySelectorAll('.step').forEach(el=>el.hidden=true);$('nav').hidden=true;$('dots').hidden=true;
  $('done').hidden=false;$('bn').textContent=j.name;
  $('donetext').innerHTML=j.ssid?
-  '<p>The box is restarting and joining <b>'+esc(j.ssid)+'</b>.</p><p>Put this phone back on <b>'+esc(j.ssid)+'</b>, then open</p><p><a href="'+url+'"><b class="addr">'+esc(url)+'</b></a></p>'+
-  '<p class="mut">If that address doesn\'t open (some Android phones), look for <b>'+esc(j.name)+'</b> in your router\'s list of devices and use its IP address. If the box can\'t join your WiFi, its hotspot <b>'+esc(j.name)+'</b> comes back with this setup page.</p>'
-  :'<p>The box is restarting. Join its hotspot <b>'+esc(j.name)+'</b> with your new hotspot password, then open</p><p><b class="addr">http://192.168.4.1</b></p>';
+  '<p>The box is restarting and joining <b>'+esc(j.ssid)+'</b>. Now:</p><ol class="after">'+
+  '<li><b>Close this page.</b> On an iPhone tap <b>Done</b> or <b>Cancel</b> at the top; on Android go back. The box\'s WiFi <b>'+hs+'</b> goes away.</li>'+
+  '<li><b>Your phone goes back to '+esc(j.ssid)+'</b> by itself. If it doesn\'t, choose it in your phone\'s WiFi settings.</li>'+
+  '<li><b>In your browser</b> (Safari or Chrome), after about 30 seconds, open<br><b class="addr">'+esc(url)+'</b><br><button type="button" id="copy">Copy the address</button></li>'+
+  '<li><b>Bookmark it</b> or add it to your Home Screen: it\'s the box\'s page from now on.</li></ol>'+
+  '<p class="mut">Doesn\'t open? Some Android phones can\'t use .local addresses: find <b>'+esc(j.name)+'</b> in your router\'s list of devices and use its IP address. If the box can\'t join '+esc(j.ssid)+', its WiFi <b>'+hs+'</b> comes back within a minute, with this setup page saying so.</p>'
+  :'<p>The box is restarting with no home WiFi. Now:</p><ol class="after">'+
+  '<li><b>Close this page.</b> On an iPhone tap <b>Done</b> or <b>Cancel</b> at the top; on Android go back.</li>'+
+  '<li><b>Join '+hs+' again</b> in a few seconds, with your new hotspot password.</li>'+
+  '<li><b>In your browser</b> open <b class="addr">http://192.168.4.1</b> and bookmark it: it\'s the box\'s page whenever you\'re on its WiFi.</li></ol>';
+ const c=$('copy');if(c)c.onclick=()=>{const t=document.createElement('textarea');t.value=url;document.body.appendChild(t);t.select();
+  let ok=false;try{ok=document.execCommand('copy');}catch(e){}t.remove();c.textContent=ok?'Copied':'Copy didn\'t work: write it down';};
 }
 load();
 </script></body></html>)HTML";
