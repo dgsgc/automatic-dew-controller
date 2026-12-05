@@ -231,6 +231,7 @@ main h1:first-of-type,.wrap>h1:first-child{margin-top:22px}
   <div class="card inst">
   <h3>Install from this page</h3>
   <p class="small">Plug the bare ESP32 into this computer by USB: nothing else wired, and <b>never with 12V connected</b>. Needs Chrome or Edge on a computer. No Arduino IDE, no passwords in files.</p>
+  <p class="small mut" id="remport" hidden>Using the board you picked before, so Chrome won't ask each time. <a href="#" id="otherport">Choose another port</a></p>
   <ol class="isteps" id="isteps">
    <li class="cur"><b>Detect your board.</b> Pick its USB port when asked: Your build switches to the board it finds.<br>
     <button type="button" class="ibtn" id="detect">Connect and detect</button><span class="ires small" id="detres" aria-live="polite"></span></li>
@@ -534,7 +535,7 @@ function chkRender(){
 $('chkbtn').addEventListener('click',async()=>{
  const o=$('chkout');o.hidden=false;
  if(!canSerial){o.innerHTML='<div class="verdict v-warn"><b>Can\'t reach USB here</b>Checking a board needs Chrome or Edge on a computer, with this page opened from its own web address.</div>';return;}
- let port;try{port=await navigator.serial.requestPort();}catch(e){o.innerHTML='<p class="small">No port chosen.</p>';return;}
+ let port;try{port=await getPort();}catch(e){o.innerHTML='<p class="small">No port chosen.</p>';return;}
  o.innerHTML='<p class="small">Talking to the board…</p>';
  try{
   const info=await readBoard(port),fam=CHIP[info.chip];
@@ -546,6 +547,33 @@ $('chkbtn').addEventListener('click',async()=>{
   o.innerHTML='<div class="verdict v-warn"><b>The board didn\'t answer</b>'+esc(String(e&&e.message||e))+'. Hold BOOT, tap RESET (EN or RST), let go of BOOT, then try again. Close the Arduino IDE\'s Serial Monitor if it\'s open.</div>';
  }
 });
+// ---- the USB port: Chrome remembers a board once it's picked, so use it without asking again
+// when it's the only one (getPorts lists only those already allowed). "Choose another port" asks once.
+let REM=[],PICKANY=false;const REMHTML=$('remport').innerHTML;
+async function remPorts(){try{REM=await navigator.serial.getPorts();}catch(e){REM=[];}if(!PICKANY)$('remport').innerHTML=REMHTML;$('remport').hidden=REM.length!==1;}
+async function getPort(){
+ if(!PICKANY&&REM.length===1)return REM[0];
+ PICKANY=false;const p=await navigator.serial.requestPort();remPorts();return p;
+}
+if('serial' in navigator){remPorts();navigator.serial.addEventListener('connect',remPorts);navigator.serial.addEventListener('disconnect',remPorts);}
+$('remport').addEventListener('click',e=>{if(e.target.id!=='otherport')return;e.preventDefault();PICKANY=true;$('remport').textContent='Chrome will ask for the port next time.';});
+// The install button asks Chrome every time; with a remembered board, open ESP Web Tools' install window on it directly.
+document.querySelector('esp-web-install-button button[slot=activate]').addEventListener('click',e=>{
+ if(PICKANY){PICKANY=false;return;}   // ESP Web Tools asks Chrome as usual
+ if(REM.length!==1)return;
+ e.stopPropagation();e.preventDefault();
+ (async()=>{
+  const port=REM[0];
+  try{
+   await import('https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-dialog-ChRWE6GU.js');
+   await port.open({baudRate:115200,bufferSize:8192});
+  }catch(err){$('instres').className='ires small';$('instres').textContent='Couldn\'t open the port ('+(err&&err.message||err)+'). Close any other page or program using it, then try again.';return;}
+  const d=document.createElement('ewt-install-dialog');
+  d.port=port;d.manifestPath='firmware/manifest.json';
+  d.addEventListener('closed',()=>{port.close().catch(()=>{});},{once:true});
+  document.body.appendChild(d);
+ })();
+},true);
 // ---- installer steps: done ones get a green tick, the next one is highlighted
 const ISTEPS=[...document.querySelectorAll('#isteps>li')],idone=new Set();
 function istepDone(...ns){
@@ -571,6 +599,7 @@ function ewtDone(n){
 }
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.localName==='ewt-install-dialog')
  ewtDone(n),n.addEventListener('closed',()=>{
+  remPorts();
   const st2=n._installState&&n._installState.state,out=$('instres');
   if(st2==='finished'){out.className='ires small ok';out.textContent='Installed ADC firmware '+$('fwver').textContent+'.';istepDone(1);}
   else if(st2==='error'){out.className='ires small';out.textContent='The install didn\'t finish: '+(n._installState.message||'it stopped with an error')+'. Unplug the board, plug it back in and try again.';}
@@ -579,7 +608,7 @@ new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.loc
 $('detect').addEventListener('click',async()=>{
  const out=$('detres');out.className='ires small';
  let port;
- try{port=await navigator.serial.requestPort();}catch(e){out.textContent='No port chosen.';return;}
+ try{port=await getPort();}catch(e){out.textContent='No port chosen.';return;}
  out.textContent='Talking to the board…';
  try{
   const info=await readBoard(port),b=CHIP[info.chip];
@@ -608,7 +637,7 @@ $('apply').addEventListener('click',async()=>{
  const out=$('applyres');out.className='ires small';
  if(!cleanName(qa.name)){$('q-name').dataset.tried='1';nameNote();out.innerHTML='Give the box a name first, in <a href="#yours">Your build</a>.';$('q-name').focus();$('q-name').scrollIntoView({block:'center'});return;}
  let port;
- try{port=await navigator.serial.requestPort();}catch(e){out.textContent='No port chosen.';return;}
+ try{port=await getPort();}catch(e){out.textContent='No port chosen.';return;}
  try{await port.open({baudRate:115200});}catch(e){out.textContent='Couldn\'t open the port ('+(e&&e.message||e)+'). Close the install window, the Arduino IDE\'s Serial Monitor or any other page using it, then try again.';return;}
  out.textContent='Sending…';
  const line=new TextEncoder().encode(adcsetLine());
