@@ -73,7 +73,7 @@ section{padding:clamp(36px,5vw,64px) 0;border-bottom:1px solid var(--line)}
 .seg button{font:inherit;font-size:15px;font-weight:600;min-height:40px;padding:6px 16px;border:0;border-radius:6px;background:none;color:var(--text-2);cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
 .seg button:disabled{opacity:.35;cursor:not-allowed}
-.inst{margin:22px 0 0}.inst h2{margin:0 0 6px}.isteps{margin:14px 0 0;padding:0;list-style:none;counter-reset:is;display:grid;gap:8px}.isteps>li{counter-increment:is;position:relative;padding:12px 14px 14px 58px;border:1px solid var(--line);border-radius:var(--r-card);color:var(--text-2);transition:border-color .2s,background .2s}.isteps>li::before{content:counter(is);position:absolute;left:14px;top:10px;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;color:var(--text-2);transition:background .2s,border-color .2s}.isteps>li.cur{border-color:var(--accent);background:rgba(98,195,230,.07);color:var(--text)}.isteps>li.cur::before{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.isteps>li.done{border-color:rgba(79,176,109,.45);color:var(--text)}.isteps>li.done::before{content:'\2713';background:var(--ok);border-color:var(--ok);color:#fff}.isteps>li.done .ibtn,.isteps>li.done esp-web-install-button button{background:none;border:1px solid var(--line);color:inherit}.isteps .istate{font-size:13px;font-weight:700;margin-left:8px;color:var(--ok)}.isteps .phonenext{margin:12px 0 0}
+.inst{margin:22px 0 0}.inst h2{margin:0 0 6px}.isteps{margin:14px 0 0;padding:0;list-style:none;counter-reset:is;display:grid;gap:8px}.isteps>li{counter-increment:is;position:relative;padding:12px 14px 14px 58px;border:1px solid var(--line);border-radius:var(--r-card);color:var(--text-2);transition:border-color .2s,background .2s}.isteps>li::before{content:counter(is);position:absolute;left:14px;top:10px;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;color:var(--text-2);transition:background .2s,border-color .2s}.isteps>li.cur{border-color:var(--accent);background:rgba(98,195,230,.07);color:var(--text)}.isteps>li.cur::before{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.isteps>li.done{border-color:rgba(79,176,109,.45);color:var(--text)}.isteps>li.done::before{content:'\2713';background:var(--ok);border-color:var(--ok);color:#fff}.isteps>li.done .ibtn,.isteps>li.done esp-web-install-button button{background:none;border:1px solid var(--line);color:inherit}.isteps+p{margin-top:20px}.isteps .istate{display:inline-block;vertical-align:2px;margin:0 6px 0 8px;padding:2px 8px;border-radius:5px;background:var(--ok);color:#06140a;font-size:12px;font-weight:700;letter-spacing:.04em;line-height:1.4;text-transform:uppercase}.isteps .phonenext{margin:12px 0 0}
 .qs{display:flex;flex-wrap:wrap;gap:12px 22px;margin:10px 0 2px;align-items:flex-end}.qs select,.qs input{font:inherit;font-size:15px;font-weight:600;height:48px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-ctl);background-color:var(--panel);color:var(--text);transition:border-color .15s}.qs select{-webkit-appearance:none;appearance:none;padding-right:42px;cursor:pointer;max-width:100%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23a9b2bf' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:18px}.qs select option,.qs select optgroup{background:var(--panel);color:var(--text)}.qs select option:disabled{color:var(--muted)}.qs input{width:12em}.qs input::placeholder{color:var(--muted);font-weight:400}.qs select:hover,.qs input:hover{border-color:#3a424d}.qs select:focus-visible,.qs input:focus-visible,.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ibtn,esp-web-install-button button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:8px 18px;border:0;border-radius:6px;background:var(--accent);color:var(--on-accent);cursor:pointer;margin:6px 10px 0 0}
 .ires{display:block;margin-top:6px}.ires.ok{color:var(--accent)}
@@ -240,7 +240,7 @@ main h1:first-of-type,.wrap>h1:first-child{margin-top:22px}
      <span slot="not-allowed" class="ires small">Installing needs the page opened from its https web address.</span></esp-web-install-button><span class="ires small" id="instres" aria-live="polite"></span></li>
    <li><b>Put your answers on the box.</b> Close the install window first, then pick the same port. The box takes the strap names, power limits and box name from <a href="#yours">Your build</a> and restarts.<br>
     <button type="button" class="ibtn" id="apply">Send settings to the box</button><span class="ires small" id="applyres" aria-live="polite"></span></li>
-   <li><b>Finish on your phone.</b> In your phone's WiFi list, join <b class="bxh">ADC-&lt;box name&gt;</b> (the box's own WiFi), password <code>adc-setup</code>: its setup page opens by itself. Pick your home WiFi, set your own passwords and check the straps. When it says <b>Saved</b>, close the setup page, let your phone go back to your WiFi, and open <code>http://<span class="bxn">&lt;box name&gt;</span>.local</code> in your browser: that's the box's page. Then wire it up with the sheet below.<br>
+   <li><b>Finish on your phone.</b> In your phone's WiFi list, join <b class="bxh">ADC-&lt;box name&gt;</b> (the box's own WiFi), password <code>adc-setup</code>: its setup page opens by itself. Pick your home WiFi, set your own passwords and check the straps. When it says <b>Saved</b>, close the setup page, let your phone go back to your WiFi, and open <code>http://<span class="bxn">&lt;box name&gt;</span>.local</code> in your browser: that's the box's page. Leave the box on its USB cable until then. Then wire it up with the sheet below.<br>
     <span class="small mut">If the setup page doesn't open, go to <code>http://192.168.4.1</code> while joined to the box's WiFi.</span>
     <div class="phonenext" id="phonenext" aria-live="polite" hidden></div></li>
   </ol>
@@ -552,8 +552,19 @@ function istepDone(...ns){
  const c=ISTEPS[cur];if(c&&c.getBoundingClientRect().bottom>innerHeight)c.scrollIntoView({block:'center',behavior:'smooth'});
 }
 // ESP Web Tools adds its install window to the page; when it closes after a finished install, tick step 2.
+// Its "Next" after an install opens its own menu (install again, logs): make it "Done", closing the window instead.
+function ewtDone(n){
+ const t=setInterval(()=>{
+  if(!n.isConnected){clearInterval(t);return;}
+  const acts=n.shadowRoot&&n.shadowRoot.querySelector('ewt-page-message[label="Installation complete!"]')&&n.shadowRoot.querySelector('div[slot=actions]');
+  if(!acts||acts.dataset.adc)return;
+  acts.dataset.adc='1';
+  const btn=acts.querySelector('ew-text-button');if(btn)btn.textContent='Done';
+  acts.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();n._handleClose();},true);
+ },250);
+}
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.localName==='ewt-install-dialog')
- n.addEventListener('closed',()=>{
+ ewtDone(n),n.addEventListener('closed',()=>{
   const st2=n._installState&&n._installState.state,out=$('instres');
   if(st2==='finished'){out.className='ires small ok';out.textContent='Installed ADC firmware '+$('fwver').textContent+'.';istepDone(1);}
   else if(st2==='error'){out.className='ires small';out.textContent='The install didn\'t finish: '+(n._installState.message||'it stopped with an error')+'. Unplug the board, plug it back in and try again.';}
@@ -610,12 +621,15 @@ $('apply').addEventListener('click',async()=>{
  let j=null;try{j=JSON.parse(ok);}catch(e){}
  out.className='ires small ok';
  out.textContent='Saved on '+(j&&j.name?j.name:'the box')+': '+[0,1].slice(0,+st.n).map(i=>USES[qa.u[i]][1]+' max '+USES[qa.u[i]][2]+'%').join(', ')+'. It restarts with these settings.';
- // What to do next, in big type: a new box finishes setting up on a phone, on its own hotspot
- const nx=$('phonenext'),nm=esc(j&&j.name?j.name:cleanName(qa.name));
- nx.innerHTML=j&&j.setup===false?
-  '<p><b>Now on your phone:</b> in the WiFi list, join <b>'+esc(j&&j.hotspot?j.hotspot:apName(j&&j.name?j.name:cleanName(qa.name)))+'</b>, password <code>'+(j.apdefault===false?'your hotspot password':'adc-setup')+'</code>.</p><p>The setup page opens by itself (or go to <code>http://192.168.4.1</code>). Leave the box on its USB cable while you do this.</p>':
-  '<p><b>Done.</b> Open the box\'s page at <code>http://'+nm+'.local</code> once it has restarted.</p>';
- nx.hidden=false;istepDone(1,2);nx.scrollIntoView({block:'center',behavior:'smooth'});
+ // Step 4 now shows the names the box reports. A note only when step 4 doesn't fit:
+ // a box already set up (an update), or a hotspot password already changed.
+ const nx=$('phonenext'),nm=j&&j.name?j.name:cleanName(qa.name),hs=j&&j.hotspot?j.hotspot:apName(nm);
+ document.querySelectorAll('.bxn').forEach(e=>e.textContent=nm);document.querySelectorAll('.bxh').forEach(e=>e.textContent=hs);
+ if(j&&j.setup===false&&j.apdefault===false)nx.innerHTML='<p><b>This box already has its own hotspot password:</b> join <b>'+esc(hs)+'</b> with that, not adc-setup.</p>';
+ else if(j&&j.setup===true)nx.innerHTML='<p><b>This box is already set up.</b> Once it has restarted, open its page at <code>http://'+esc(nm)+'.local</code>.</p>';
+ else nx.innerHTML='';
+ nx.hidden=!nx.innerHTML;istepDone(1,2);
+ (nx.hidden?ISTEPS[3]:nx).scrollIntoView({block:'center',behavior:'smooth'});
 });
 
 // ---- sections: sticky menu (phones) or sidebar (wide screens), showing where you are

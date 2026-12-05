@@ -26,7 +26,7 @@ h3{margin:16px 0 4px;font-size:15px}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 button{background:var(--btn);color:var(--fg);border:0;border-radius:8px;padding:9px 13px;font-size:14px}
 button.on{background:var(--acc);color:#000;font-weight:600}
-label{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:14px;gap:10px}
+label{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:14px;gap:10px}label.inl{justify-content:flex-start;padding:0 0 0 8px}#nf h3{margin:18px 0 2px}#nf h3:first-child{margin-top:10px}#nf h3+.mut{margin:0 0 4px}.conf{border-top:1px solid #3a3f46;margin-top:14px;padding-top:6px}.conf .mut{margin:0}.mut.bad{color:#ff6b6b}
 input{background:var(--btn);color:var(--fg);border:1px solid #3a3f46;border-radius:6px;padding:6px;font-size:15px}
 input[type=number]{width:80px}input[type=text]{width:150px}
 input[type=checkbox]{width:22px;height:22px}
@@ -47,15 +47,22 @@ summary{cursor:pointer;font-weight:600}
 <div id="chs"></div>
 <details class="card" id="setd"><summary>Settings</summary><form id="f"></form></details>
 <details class="card" id="netd"><summary>Network and passwords</summary><form id="nf">
- <label>Home WiFi name <input type="text" name="ssid" id="ssid" autocomplete="off"></label>
- <label>Home WiFi password <input type="password" name="pass" id="npass" autocomplete="new-password"></label>
- <label>Hotspot password <input type="password" name="ap" autocomplete="new-password" placeholder="8+ characters"></label>
- <label>Update password <input type="password" name="ota" autocomplete="new-password"></label>
+ <h3>Home WiFi</h3>
+ <label>Name <input type="text" name="ssid" id="ssid" autocomplete="off"></label>
+ <label>Password <input type="password" name="pass" id="npass" autocomplete="new-password"></label>
+ <h3>The box's own WiFi <span id="hsn" class="mut"></span></h3>
+ <p class="mut">It starts when your home WiFi isn't found, such as in the field.</p>
+ <label>Password <input type="password" name="ap" id="nap" autocomplete="new-password"></label>
+ <h3>Updates over WiFi</h3>
+ <p class="mut">A password for installing new firmware over WiFi. Updates are off until one is set.</p>
+ <label>Password <input type="password" name="ota" id="nota" autocomplete="new-password"></label>
 <label id="linkf" style="display:none">Link key (master/remote) <input type="password" name="link" autocomplete="new-password" placeholder="blank: update password"></label>
- <label id="curl">Current update password <input type="password" name="cur" autocomplete="current-password"></label>
- <p class="mut" id="nstat"></p>
- <p class="mut">Leave a password blank to keep it. The hotspot (ADC- and the box name) starts when home WiFi isn't found. The update password allows firmware updates over WiFi. <span id="linkt" style="display:none">The link key must match on every box in a master/remote group.</span> Restart the box to use new details.</p>
- <p class="row"><button type="submit">Save</button><span class="mut" id="nsaved"></span></p>
+ <p class="mut" id="linkt" style="display:none">The link key must match on every box in a master/remote group.</p>
+ <div id="curl" class="conf"><label>Current update password <input type="password" name="cur" autocomplete="current-password" placeholder="needed to save"></label>
+ <p class="mut">Changes here need the update password you have now.</p></div>
+ <p class="row"><button type="submit">Save</button><label class="inl"><input type="checkbox" id="nshow"> Show passwords</label></p>
+ <p class="mut" id="nsaved">Leave a password blank to keep it. Changes are used after a restart.</p>
+ <h3>Setup</h3>
  <p class="row"><button type="button" id="rerun">Run setup again</button></p>
  <p class="mut">Brings back the step-by-step setup page (name, WiFi, passwords, straps)<span id="rerunc" style="display:none">; it needs the current update password above</span>.</p>
 </form></details>
@@ -129,10 +136,9 @@ let NET={},SHARE=false;   // sharing readings between boxes: hidden unless this 
 function showShare(){$('linkf').style.display=$('linkt').style.display=SHARE?'':'none';}
 async function loadNet(){
  NET=await (await fetch('/api/net')).json();
- $('ssid').value=NET.ssid;$('npass').placeholder=NET.pass?'unchanged':'';
+ $('ssid').value=NET.ssid;$('npass').placeholder=NET.pass?'saved':'none';
+ $('nap').placeholder=NET.apdefault?'adc-setup: set your own':'saved';$('nota').placeholder=NET.ota?'saved':'not set: updates off';
  $('curl').style.display=$('rerunc').style.display=NET.ota?'':'none';
- $('nstat').textContent='Home WiFi: '+(NET.ssid?'set':'not set')+' · hotspot password: '+(NET.apdefault?'the default, adc-setup':'set')+
-  ' · update password: '+(NET.ota?'set':'not set')+(SHARE?' · link key: '+(NET.link?'set':'the update password'):'');
  const w=[];
  if(!NET.ssid)w.push('No home WiFi is set: the box is on its own hotspot. Set your WiFi under Network and passwords, then restart.');
  if(!NET.ota)w.push('No update password: firmware updates over WiFi are off until you set one under Network and passwords.');
@@ -140,6 +146,7 @@ async function loadNet(){
  const k=$('setup');k.textContent='';w.forEach(t=>{const d=document.createElement('div');d.textContent=t;d.style.margin='4px 0';k.appendChild(d)});
  k.style.display=w.length?'':'none';
 }
+$('nshow').onchange=e=>$('nf').querySelectorAll('input[name=pass],input[name=ap],input[name=ota],input[name=link],input[name=cur]').forEach(i=>i.type=e.target.checked?'text':'password');
 $('rerun').onclick=async()=>{
  if(!confirm('Go back to the setup page? Your settings stay until you save it.'))return;
  const r=await post('/api/rerun',{cur:$('nf').elements.cur.value});
@@ -150,11 +157,12 @@ $('nf').onsubmit=async e=>{
  new FormData($('nf')).forEach((v,k)=>{if(v!==''||k==='ssid')d[k]=v;});
  const r=await post('/api/net',d);
  $('nsaved').textContent=r.ok?'Saved: restart the box to use them':await r.text();
- if(r.ok){$('nf').querySelectorAll('input[type=password]').forEach(i=>i.value='');loadNet();}
+ $('nsaved').classList.toggle('bad',!r.ok);
+ if(r.ok){$('nf').querySelectorAll('input[name=pass],input[name=ap],input[name=ota],input[name=link],input[name=cur]').forEach(i=>i.value='');loadNet();}
 };
 async function loadSettings(){
  const s=await (await fetch('/api/settings')).json();
- SHARE=s.role!=='standalone';showShare();if(NET.ssid!==undefined)loadNet();
+ SHARE=s.role!=='standalone';showShare();$('hsn').textContent=s.hotspot?'('+s.hotspot+')':'';if(NET.ssid!==undefined)loadNet();
  let h=`<label>Box name <input type="text" name="name" value="${s.name}"></label>
  <label>Sensor fault: fixed %${num('fallback',s.fallback,5,0,100)}</label>
  <label>Air temp correction (°C, minus if it reads warm)${num('toff',s.toff,0.1,-10,10)}</label>

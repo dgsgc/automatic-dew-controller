@@ -62,8 +62,8 @@ The CPU runs at 80 MHz: plenty for the job, and less warmth next to the sensor.
 - **First-time setup:** until setup is done, the hotspot is a captive portal. A DNS server answers every
   name with 192.168.4.1 and unknown addresses (the phones' "am I online?" checks) redirect there, so joining
   the hotspot on a phone opens the setup page. It asks for the box name, home WiFi (from a scan), a hotspot
-  password (required while it's `adc-setup`), an update password, and what each strap is on; then it saves
-  and restarts. If the box can't join that WiFi, setup comes back on the hotspot saying so.
+  password (required while it's `adc-setup`), an update password, and what each strap is on; then it saves,
+  shows the steps to reach the box's page, and restarts when **Restart the box** is tapped (or after 3 minutes). If the box can't join that WiFi, setup comes back on the hotspot saying so.
   **Run setup again** on the phone page brings it back.
 - Settings are saved on the board (Preferences): namespace `dew` for the box and strap settings, `net` for
   WiFi, passwords and whether setup is done. Passwords are never sent back by the page or API.

@@ -70,7 +70,7 @@
 #define LINK_KEY ""
 #endif
 
-#define FW_VERSION "2.11.1"
+#define FW_VERSION "2.11.2"
 
 // ======================= Fixed configuration =======================
 
@@ -1088,7 +1088,9 @@ void handlePostSetup() {
   saveSetup();
   Serial.printf("# Setup saved: %s, %s\n", cfg.name, net.ssid[0] ? net.ssid : "hotspot only");
   server.send(200, "application/json", "{\"name\":\"" + String(cfg.name) + "\",\"hotspot\":\"" + jsonEsc(apName().c_str()) + "\",\"ssid\":\"" + jsonEsc(net.ssid) + "\"}");
-  restartAt = millis() + 1500;
+  // The page shows what to do next, then its Restart button calls /api/restart.
+  // If nobody taps it, restart anyway after 3 minutes.
+  restartAt = millis() + 180000UL;
 }
 
 // "Run setup again" on the box's page: the setup page comes back at "/".

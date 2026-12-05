@@ -30,7 +30,7 @@ button.go{background:var(--acc);color:#000;font-weight:600}
 .warn{border:1px solid var(--warn);border-radius:8px;padding:8px 10px;font-size:14px;margin:8px 0}
 code,b.addr{font-size:17px;color:var(--acc)}
 [hidden]{display:none!important}
-.after{padding-left:1.3em;margin:8px 0 12px}.after li{margin:0 0 12px}.after button{margin-top:8px}
+.after{padding-left:1.3em;margin:8px 0 12px}.after li{margin:0 0 12px}.after button{margin-top:8px}button.wide{width:100%;padding:14px;font-size:16px}button:disabled{opacity:.6}
 </style></head><body>
 <h1>Set up <span id="bn">your box</span></h1>
 <div class="mut">Automatic Dew Controller</div>
@@ -82,7 +82,7 @@ code,b.addr{font-size:17px;color:var(--acc)}
 </div>
 
 <div class="card" id="done" hidden>
- <h2>Saved: nearly there</h2>
+ <h2>Saved: one last step</h2>
  <div id="donetext"></div>
 </div>
 
@@ -205,17 +205,23 @@ async function save(){
  const j=await r.json(),url='http://'+j.name+'.local',hs=esc(j.hotspot||j.name);
  document.querySelectorAll('.step').forEach(el=>el.hidden=true);$('nav').hidden=true;$('dots').hidden=true;
  $('done').hidden=false;$('bn').textContent=j.name;
- $('donetext').innerHTML=j.ssid?
-  '<p>The box is restarting and joining <b>'+esc(j.ssid)+'</b>. Now:</p><ol class="after">'+
-  '<li><b>Close this page.</b> On an iPhone tap <b>Done</b> or <b>Cancel</b> at the top; on Android go back. The box\'s WiFi <b>'+hs+'</b> goes away.</li>'+
-  '<li><b>Your phone goes back to '+esc(j.ssid)+'</b> by itself. If it doesn\'t, choose it in your phone\'s WiFi settings.</li>'+
-  '<li><b>In your browser</b> (Safari or Chrome), after about 30 seconds, open<br><b class="addr">'+esc(url)+'</b><br><button type="button" id="copy">Copy the address</button></li>'+
-  '<li><b>Bookmark it</b> or add it to your Home Screen: it\'s the box\'s page from now on.</li></ol>'+
-  '<p class="mut">Doesn\'t open? Some Android phones can\'t use .local addresses: find <b>'+esc(j.name)+'</b> in your router\'s list of devices and use its IP address. If the box can\'t join '+esc(j.ssid)+', its WiFi <b>'+hs+'</b> comes back within a minute, with this setup page saying so.</p>'
-  :'<p>The box is restarting with no home WiFi. Now:</p><ol class="after">'+
+ $('donetext').innerHTML=(j.ssid?
+  '<p>Read these steps, then tap <b>Restart the box</b> at the bottom.</p><ol class="after">'+
+  '<li><b>Note the box\'s address:</b><br><b class="addr">'+esc(url)+'</b><br><button type="button" id="copy">Copy the address</button></li>'+
+  '<li><b>Tap Restart the box.</b> It joins <b>'+esc(j.ssid)+'</b>, and its own WiFi <b>'+hs+'</b> goes away.</li>'+
   '<li><b>Close this page.</b> On an iPhone tap <b>Done</b> or <b>Cancel</b> at the top; on Android go back.</li>'+
-  '<li><b>Join '+hs+' again</b> in a few seconds, with your new hotspot password.</li>'+
-  '<li><b>In your browser</b> open <b class="addr">http://192.168.4.1</b> and bookmark it: it\'s the box\'s page whenever you\'re on its WiFi.</li></ol>';
+  '<li><b>Your phone goes back to '+esc(j.ssid)+'</b> by itself. If it doesn\'t, choose it in your phone\'s WiFi settings.</li>'+
+  '<li><b>In your browser</b> (Safari or Chrome), after about 30 seconds, open the address. Bookmark it or add it to your Home Screen: it\'s the box\'s page from now on.</li></ol>'+
+  '<p class="mut">Doesn\'t open? Some Android phones can\'t use .local addresses: find <b>'+esc(j.name)+'</b> in your router\'s list of devices and use its IP address. If the box can\'t join '+esc(j.ssid)+', its WiFi <b>'+hs+'</b> comes back within a minute, with this setup page saying so.</p>'
+  :'<p>Read these steps, then tap <b>Restart the box</b> at the bottom.</p><ol class="after">'+
+  '<li><b>Tap Restart the box.</b> It restarts with no home WiFi, on its own WiFi <b>'+hs+'</b> with your new password.</li>'+
+  '<li><b>Close this page.</b> On an iPhone tap <b>Done</b> or <b>Cancel</b> at the top; on Android go back.</li>'+
+  '<li><b>Join '+hs+' again</b> after a few seconds, with your new hotspot password.</li>'+
+  '<li><b>In your browser</b> open <b class="addr">http://192.168.4.1</b> and bookmark it: it\'s the box\'s page whenever you\'re on its WiFi.</li></ol>')+
+  '<p><button type="button" class="go wide" id="restart">Restart the box</button></p><p class="mut" id="rsttext">It restarts by itself in 3 minutes if you don\'t.</p>';
+ $('restart').onclick=async()=>{const b=$('restart');b.disabled=true;b.textContent='Restarting…';
+  try{await fetch('/api/restart',{method:'POST'});}catch(e){}
+  $('rsttext').textContent='Restarting now. Close this page and carry on with the steps above.';};
  const c=$('copy');if(c)c.onclick=()=>{const t=document.createElement('textarea');t.value=url;document.body.appendChild(t);t.select();
   let ok=false;try{ok=document.execCommand('copy');}catch(e){}t.remove();c.textContent=ok?'Copied':'Copy didn\'t work: write it down';};
 }

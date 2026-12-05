@@ -262,7 +262,8 @@ doesn't, open **http://192.168.4.1**). It takes five steps:
 3. **Passwords**: your own **hotspot password** (8+ characters, replaces adc-setup) and an **update
    password** (needed for updates over WiFi; recommended).
 4. **Dew straps**: 1 or 2, and what each is on, filled in from the installer.
-5. **Check and save**: the box restarts and joins your WiFi.
+5. **Check and save**: the page shows how to reach the box's page next; tap **Restart the box** when
+   you've read it, and the box joins your WiFi.
 
 Then put your phone back on your WiFi and open **http://<box name>.local** (or the box's IP address from
 your router's device list). If the box can't join your WiFi, its hotspot comes back with the setup page,
