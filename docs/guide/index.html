@@ -13,7 +13,7 @@
    COLOUR and TYPE: the suite's night palette (dark in every theme), ice cyan #62c3e6 as this tool's colour;
    system font as the suite does, 17px body. LAYOUT: picker over the sheet, parts beside it; guide below. */
 :root{color-scheme:dark;
- --bg:#0f1216;--panel:#171b21;--panel-2:#1d2229;--line:#2a3038;--text:#e6e9ee;--text-2:#a9b2bf;--muted:#8a94a3;
+ --max:1080px;--bg:#0f1216;--panel:#171b21;--panel-2:#1d2229;--line:#2a3038;--text:#e6e9ee;--text-2:#a9b2bf;--muted:#8a94a3;
  --accent:#62c3e6;--on-accent:#04161d;--ok:#4fb06d;--warn:#f0a530;--alert:#e5534b;--link:#8fd0ec;
  --r-card:12px;--r-ctl:8px;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
@@ -21,7 +21,7 @@
 html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg) radial-gradient(1100px 520px at 75% -140px,rgba(98,195,230,.10),transparent 70%) no-repeat;color:var(--text);font:17px/1.55 var(--font);overflow-x:clip}
 a{color:var(--link)}
-.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
 header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:18px;padding-bottom:18px}
 .brand{display:inline-flex;align-items:center;gap:10px;font-weight:600;color:var(--text);text-decoration:none}
 .brand svg{width:24px;height:24px;color:var(--accent);flex:none}
@@ -47,16 +47,16 @@ p{margin:0 0 14px}
 .mut{color:var(--text-2)}.small{font-size:14px;color:var(--text-2)}
 .label{font-size:12.5px;font-weight:700;letter-spacing:.06em;color:var(--text-2)}
 nav.toc{position:sticky;top:0;z-index:6;background:rgba(15,18,22,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
-.tocbtn{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 max(4vw,16px);background:none;border:0;color:var(--text);font:inherit;font-size:16px;cursor:pointer;text-align:left}
+.tocbtn{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 20px;background:none;border:0;color:var(--text);font:inherit;font-size:16px;cursor:pointer;text-align:left}
 .tocbtn b{flex:1;font-weight:600}.tocbtn svg{width:20px;height:20px;color:var(--text-2);transition:transform .15s}.tocbtn[aria-expanded=true] svg{transform:rotate(180deg)}
-.toclist{display:none;flex-direction:column;padding:4px max(4vw,16px) 14px;max-height:calc(100vh - 60px);overflow:auto}
+.toclist{display:none;flex-direction:column;padding:4px 20px 14px;max-height:calc(100vh - 60px);overflow:auto}
 nav.toc.open{background:#0f1216}nav.toc.open .toclist{display:flex}
 .toclist a{color:var(--text-2);text-decoration:none;font-size:15.5px;padding:7px 10px;border-left:2px solid transparent;border-radius:0 6px 6px 0}
 .toclist a:hover{color:var(--text);background:rgba(255,255,255,.04)}
 .toclist a.on{color:var(--accent);border-left-color:var(--accent);background:rgba(98,195,230,.08)}
 .toclist .label{margin:12px 0 4px 12px}.toclist .tocback{border:0;margin-top:4px;font-size:14.5px}
 @media(min-width:1100px){
- .layout{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:40px;max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+ .layout{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:40px;max-width:var(--max);margin:0 auto;padding:0 20px}
  .layout main .wrap{padding:0;max-width:none}
  nav.toc{grid-column:2;grid-row:1;position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);overflow:auto;margin-top:14px;background:none;backdrop-filter:none;border:0;border-left:1px solid var(--line)}
  .layout main{grid-column:1;grid-row:1}
