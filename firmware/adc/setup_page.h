@@ -34,6 +34,7 @@ code,b.addr{font-size:17px;color:var(--acc)}
 </style></head><body>
 <h1>Set up <span id="bn">your box</span></h1>
 <div class="mut">Automatic Dew Controller</div>
+<p class="mut" style="margin:6px 0 14px">Your phone may say <b>Not secure</b> here. That's normal: the box can't have a web certificate on its own hotspot or your WiFi. Carry on.</p>
 <div class="dots" id="dots"><i></i><i></i><i></i><i></i><i></i></div>
 
 <div class="card step" id="s0">
