@@ -314,18 +314,18 @@ footer .fgrid > p, footer .fmain > p { max-width: 60ch; }
     <button type="button" class="ibtn" id="apply">Send settings to the box</button><span class="ires small" id="applyres" aria-live="polite"></span></li>
    <li><b>Finish on your phone.</b> <span class="p4body">Leave the box on its USB cable for this.</span>
     <div class="p4body"><ol class="sub">
-     <li>In your phone's WiFi list, join <b class="key bxh">ADC-&lt;box name&gt;</b>, password <code class="key">adc-setup</code>. Its setup page opens by itself <span class="mut">(if not, go to <code>http://192.168.4.1</code>)</span>.</li>
-     <li>Pick your home WiFi, set your own passwords and check the straps.</li>
+     <li>In your phone's Wi-Fi list, join <b class="key bxh">ADC-&lt;box name&gt;</b>, password <code class="key">adc-setup</code>. Its setup page opens by itself <span class="mut">(if not, go to <code>http://192.168.4.1</code>)</span>.</li>
+     <li>Pick your home Wi-Fi, set your own passwords and check the straps.</li>
      <li>When it says <b>Saved</b>, read its last steps, then tap <b>Restart the box</b>.</li>
-     <li>Back on your home WiFi, open <code class="key">http://<span class="bxn">&lt;box name&gt;</span>.local</code> in your browser: that's the box's page.</li>
+     <li>Back on your home Wi-Fi, open <code class="key">http://<span class="bxn">&lt;box name&gt;</span>.local</code> in your browser: that's the box's page.</li>
     </ol>
-    <p class="small mut">Your browser may say <b>Not secure</b> on the box's pages. That's normal: the box's pages use plain http, because a box on your own WiFi or its own hotspot can't have a web certificate. Carry on.</p>
+    <p class="small mut">Your browser may say <b>Not secure</b> on the box's pages. That's normal: the box's pages use plain http, because a box on your own Wi-Fi or its own hotspot can't have a web certificate. Carry on.</p>
     Then wire it up with the sheet below.</div>
     <span class="ires small" id="p4res" aria-live="polite"></span>
     <div class="phonenext" id="phonenext" aria-live="polite" hidden></div></li>
   </ol>
   <div class="idone" id="idone" aria-live="polite" hidden></div>
-  <p class="small mut" id="firmware"><b>Updating later:</b> unplug the 12V, connect the box by USB and run the installer again. Choose not to erase: its WiFi, passwords and settings are kept. One firmware suits every build, as the straps and their settings are saved on the box.</p>
+  <p class="small mut" id="firmware"><b>Updating later:</b> unplug the 12V, connect the box by USB and run the installer again. Choose not to erase: its Wi-Fi, passwords and settings are kept. One firmware suits every build, as the straps and their settings are saved on the box.</p>
   <p class="note" id="instno" hidden>Installing from the browser works in Chrome or Edge on a computer, with this guide opened from its own web address (not inside another page).</p>
   </div>
  </section>
@@ -387,8 +387,8 @@ footer .fgrid > p, footer .fmain > p { max-width: 60ch; }
  <div class="stephead"><span class="stepno">6</span><h2 id="setuph">Setup and settings</h2></div>
   <p class="forline"><span class="fortag">Your build</span><b class="forwhat"></b><a href="#yours">Change</a></p>
   <p class="mut">A new box sets itself up from your phone, then you fine-tune each strap from its own web page. The starting points for your straps are highlighted below.</p>
- <p><b>First time:</b> a new box runs its own hotspot, <b>ADC-</b> and the box name (e.g. <b>ADC-newt</b>; a name starting with adc, like adc-rc6, is used as it is), password <b>adc-setup</b>. Join it on your phone and the setup page opens by itself (or go to <code>http://192.168.4.1</code>). It asks for the box name, your home WiFi, your own hotspot and update passwords, and what each strap is on, then, when you tap <b>Restart the box</b>, joins your WiFi.</p>
- <p><b>After that:</b> open <code>http://&lt;box name&gt;.local</code> (e.g. <code>http://adc-rc6.local</code>), or its IP address. Without your WiFi (none found within 20 seconds of power-up) the box starts its hotspot again, with your hotspot password: join it and open <code>http://192.168.4.1</code>. Under Settings, fine-tune each strap and save. <b>Run setup again</b>, under Network and passwords, brings the setup page back.</p>
+ <p><b>First time:</b> a new box runs its own hotspot, <b>ADC-</b> and the box name (e.g. <b>ADC-newt</b>; a name starting with adc, like adc-rc6, is used as it is), password <b>adc-setup</b>. Join it on your phone and the setup page opens by itself (or go to <code>http://192.168.4.1</code>). It asks for the box name, your home Wi-Fi, your own hotspot and update passwords, and what each strap is on, then, when you tap <b>Restart the box</b>, joins your Wi-Fi.</p>
+ <p><b>After that:</b> open <code>http://&lt;box name&gt;.local</code> (e.g. <code>http://adc-rc6.local</code>), or its IP address. Without your Wi-Fi (none found within 20 seconds of power-up) the box starts its hotspot again, with your hotspot password: join it and open <code>http://192.168.4.1</code>. Under Settings, fine-tune each strap and save. <b>Run setup again</b>, under Network and passwords, brings the setup page back.</p>
  <div class="scroll"><table class="stack"><thead><tr><th>Strap on</th><th>Max power</th><th>Trickle</th><th>Why</th></tr></thead><tbody>
   <tr><td>Refractor objective</td><td>100%</td><td>10% above 50% RH</td><td>Keeps the lens a touch above air temperature all night</td></tr>
   <tr><td>RC or SCT secondary</td><td>100%</td><td>10% above 50% RH</td><td>Small, exposed, dews first</td></tr>
@@ -411,7 +411,7 @@ footer .fgrid > p, footer .fmain > p { max-width: 60ch; }
   <tr><td>Strap only gently warm at 100%</td><td>Module + not on 12V, or a USB strap on a weak port. Over 0.1V across LOAD and − means the module isn't fully on.</td></tr>
   <tr><td>Strap hot even on Off</td><td>Strap negative on − or GND instead of LOAD.</td></tr>
   <tr><td>Module LED faintly lit when off</td><td>Normal on these modules.</td></tr>
-  <tr><td>Hotspot instead of home WiFi</td><td>Out of range (likely on a C3): power-cycle near the router. If the box couldn't join the WiFi from its setup page, the setup page comes back on its hotspot, so you can fix the details.</td></tr>
+  <tr><td>Hotspot instead of home Wi-Fi</td><td>Out of range (likely on a C3): power-cycle near the router. If the box couldn't join the Wi-Fi from its setup page, the setup page comes back on its hotspot, so you can fix the details.</td></tr>
   <tr><td>Restarts when a strap switches</td><td>Add 470µF across the supply (neither test box needed it).</td></tr>
   <tr><td><code>.local</code> address won't open</td><td>Some routers and Android phones don't support it: use the IP address.</td></tr>
  </tbody></table></div>
@@ -443,7 +443,7 @@ const COL={'12V':'#d62728','GND':'#7d8590','5V':'#f28e2b','3V3':'#d4a000','SDA':
 // Any board with one of these chips, 4 MB of flash and the pins brought out works; the pins are by GPIO number.
 const CHIPS={
  devkit:['Original ESP32 (recommended)','ESP32 board','"ESP32 DevKit V1" (38 or 30-pin) or "ESP32-DevKitC", ESP32-WROOM-32 module, 4 MB, headers soldered','The best choice: good antennas, big labelled pins, lots of boards to pick from',
-  [['ESP32 DevKit V1, 38 or 30-pin','the tested board; both have the same GPIO numbers'],['Espressif ESP32-DevKitC, NodeMCU-32S','same GPIO numbers; the 5V pin may be labelled 5V or VIN, and NodeMCU pins P21 and so on'],['A DevKit with a WROOM-32U or -32UE module','the best WiFi range: add a 2.4 GHz antenna outside the box']]],
+  [['ESP32 DevKit V1, 38 or 30-pin','the tested board; both have the same GPIO numbers'],['Espressif ESP32-DevKitC, NodeMCU-32S','same GPIO numbers; the 5V pin may be labelled 5V or VIN, and NodeMCU pins P21 and so on'],['A DevKit with a WROOM-32U or -32UE module','the best Wi-Fi range: add a 2.4 GHz antenna outside the box']]],
  c3:['ESP32-C3','ESP32-C3 board','"ESP32-C3 Super Mini" or "ESP32-C3-DevKitM-1", 4 MB, headers soldered','Small and cheap',
   [['ESP32-C3 Super Mini','tested; small, but a weak antenna: keep the box near the router'],['Espressif ESP32-C3-DevKitM-1 or DevKitC-02','better antenna; its RGB LED shares GPIO 8 and may flicker']]],
  s3:['ESP32-S3','ESP32-S3 board','"ESP32-S3-DevKitC-1" or "ESP32-S3 Super Mini", headers soldered','Tested: press its RESET button once after installing',
@@ -451,7 +451,7 @@ const CHIPS={
  s2:['ESP32-S2','ESP32-S2 board','"LOLIN S2 Mini" or "ESP32-S2-Saola-1", 4 MB, headers soldered','Not yet tried on hardware',
   [['LOLIN S2 Mini','small; its 5V pin is labelled VBUS'],['Espressif ESP32-S2-Saola-1','Espressif\'s own S2 board']]],
 };
-const NOTSUP=[['Seeed XIAO boards','their 5V pin is the USB supply'],['ESP32-H2','no WiFi'],['ESP32-CAM','the camera uses the pins'],['ESP32-C6','dropped: no gain for a dew box, and its firmware is nearest the space limit'],['ESP32-C2, C5 or P4','no firmware for these chips yet'],['ESP8266 (NodeMCU, Wemos D1 mini)','an older chip'],['Arduino boards','no WiFi']];
+const NOTSUP=[['Seeed XIAO boards','their 5V pin is the USB supply'],['ESP32-H2','no Wi-Fi'],['ESP32-CAM','the camera uses the pins'],['ESP32-C6','dropped: no gain for a dew box, and its firmware is nearest the space limit'],['ESP32-C2, C5 or P4','no firmware for these chips yet'],['ESP8266 (NodeMCU, Wemos D1 mini)','an older chip'],['Arduino boards','no Wi-Fi']];
 const BOARD={devkit:'original ESP32',c3:'ESP32-C3',s3:'ESP32-S3',s2:'ESP32-S2'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -501,7 +501,7 @@ function partsList(){
  const a=0.2+n*(usb?1.0:1.35);
  $('amps').textContent=a.toFixed(1)+' A at 12V';
  $('ampsnote').textContent=usb?'About 1A at 12V per 2A USB strap (through the buck), plus about 0.2A for the electronics.':'With typical 16W straps (about 1.35A each), plus about 0.2A for the electronics. Check your straps\' wattage: amps = watts ÷ 12.';
- $('vnote').textContent=usb?(n===2?'Two USB straps is the most one 5A buck can run. ':'')+'Module + still goes to 12V. Only the USB socket\'s + takes 5V.':(st.b==='c3'?'A C3 Super Mini\'s WiFi is weak: keep the box within reach of the router, or use a board with a better antenna.':'Use a supply port that can give at least this, with some to spare.');
+ $('vnote').textContent=usb?(n===2?'Two USB straps is the most one 5A buck can run. ':'')+'Module + still goes to 12V. Only the USB socket\'s + takes 5V.':(st.b==='c3'?'A C3 Super Mini\'s Wi-Fi is weak: keep the box within reach of the router, or use a board with a better antenna.':'Use a supply port that can give at least this, with some to spare.');
 }
 
 
@@ -529,8 +529,8 @@ function nameNote(){
  const nm=cleanName(qa.name);
  document.querySelectorAll('.bxn,.bxh').forEach(e=>{if(!e.dataset.d)e.dataset.d=e.textContent;e.textContent=nm?(e.classList.contains('bxh')?apName(nm):nm):e.dataset.d;});
  $('q-name').classList.toggle('need',!nm&&$('q-name').dataset.tried==='1');
- $('q-namenote').innerHTML=nm?'<b>Box name '+esc(nm)+'</b>: its page is at '+esc(nm)+'.local, and its hotspot shows as <b>'+esc(apName(nm))+'</b> in the WiFi list.'
-  :'<b class="warnt">Box name needed</b>: it\'s the name you look for in the WiFi list and the box\'s web address.';
+ $('q-namenote').innerHTML=nm?'<b>Box name '+esc(nm)+'</b>: its page is at '+esc(nm)+'.local, and its hotspot shows as <b>'+esc(apName(nm))+'</b> in the Wi-Fi list.'
+  :'<b class="warnt">Box name needed</b>: it\'s the name you look for in the Wi-Fi list and the box\'s web address.';
 }
 $('q-name').addEventListener('input',()=>{qa.name=$('q-name').value;store.set('adc-qa',JSON.stringify(qa));nameNote();});
 $('q-name').addEventListener('blur',()=>{const nm=cleanName(qa.name);if(nm!==qa.name){qa.name=nm;$('q-name').value=nm;store.set('adc-qa',JSON.stringify(qa));}nameNote();});
@@ -568,14 +568,14 @@ $('bomcsv').addEventListener('click',()=>{
 
 render();
 
-// ---- install: detect the chip with esptool-js; ESP Web Tools does the flashing (the box's own setup page asks for WiFi)
+// ---- install: detect the chip with esptool-js; ESP Web Tools does the flashing (the box's own setup page asks for Wi-Fi)
 const CHIP={'ESP32':'devkit','ESP32-C3':'c3','ESP32-S3':'s3','ESP32-S2':'s2'};
 const canSerial='serial' in navigator&&!(document.featurePolicy&&!document.featurePolicy.allowsFeature('serial'));
 if(!canSerial){$('isteps').hidden=true;$('instno').hidden=false;}
 fetch('firmware/manifest.json').then(r=>r.ok?r.json():null).then(m=>{if(m)$('fwver').textContent=m.version}).catch(()=>{});
 // ---- reading the board over USB (Check my board, and Detect in step 3)
 const USBKIND={0x303A:'the chip\'s own USB',0x10C4:'a CP210x USB-serial chip',0x1A86:'a CH340 or CH9102 USB-serial chip',0x0403:'an FTDI USB-serial chip'};
-function noGo(chip){return chip==='ESP32-H2'?'it has no WiFi':chip==='ESP32-C6'?'the C6 isn\'t supported (no gain for a dew box, and its firmware is nearest the space limit)':chip==='ESP8266'?'it\'s an older chip the firmware doesn\'t run on':'there\'s no firmware for this chip yet';}
+function noGo(chip){return chip==='ESP32-H2'?'it has no Wi-Fi':chip==='ESP32-C6'?'the C6 isn\'t supported (no gain for a dew box, and its firmware is nearest the space limit)':chip==='ESP8266'?'it\'s an older chip the firmware doesn\'t run on':'there\'s no firmware for this chip yet';}
 async function readBoard(port){
  const {ESPLoader,Transport}=await import('https://unpkg.com/esptool-js@0.7.1/bundle.js');
  const transport=new Transport(port,false);
@@ -663,15 +663,15 @@ document.querySelector('esp-web-install-button button[slot=activate]').addEventL
 },true);
 
 // ---- step 4: after Send settings, listen to the box over USB while it's set up on the phone.
-// It prints "# Setup saved", then "# WiFi connected: http://NAME.local or http://IP" once on the home WiFi.
+// It prints "# Setup saved", then "# WiFi connected: http://NAME.local or http://IP" once on the home Wi-Fi.
 let WATCH=null;
 function showDone(name,ip){
  const d=$('idone'),url='http://'+esc(name)+'.local',usb=st.s==='usb';
  d.innerHTML='<h4>All set: '+esc(name)+' is ready</h4><h5>What to do next</h5><ul>'+
-  '<li>It\'s on your WiFi at <a href="'+url+'" target="_blank" rel="noopener"><code class="key">'+url+'</code></a> (or <code>http://'+esc(ip)+'</code>). Bookmark it on your phone: that\'s where you watch it and change its settings.</li>'+
+  '<li>It\'s on your Wi-Fi at <a href="'+url+'" target="_blank" rel="noopener"><code class="key">'+url+'</code></a> (or <code>http://'+esc(ip)+'</code>). Bookmark it on your phone: that\'s where you watch it and change its settings.</li>'+
   '<li><b>Unplug the ESP32 from this computer.</b> Then wire it up with the <a href="#wire">sheet below</a> and power it from your 12V supply.</li>'+
-  '<li><b>Out in the field</b> with no home WiFi, join its own WiFi <b class="key">'+esc(apName(name))+'</b> with your hotspot password and open <code>http://192.168.4.1</code>.</li>'+
-  '<li><b>Future updates:</b> come back to this page, unplug the 12V, connect the box by USB and install again without erasing. Its WiFi, passwords and settings are kept.</li></ul>';
+  '<li><b>Out in the field</b> with no home Wi-Fi, join its own Wi-Fi <b class="key">'+esc(apName(name))+'</b> with your hotspot password and open <code>http://192.168.4.1</code>.</li>'+
+  '<li><b>Future updates:</b> come back to this page, unplug the 12V, connect the box by USB and install again without erasing. Its Wi-Fi, passwords and settings are kept.</li></ul>';
  d.hidden=false;$('firmware').hidden=true;   // the panel says how to update
  d.scrollIntoView({block:'center',behavior:'smooth'});
 }
@@ -681,7 +681,7 @@ function watchBox(port,reader,rest){
  const say=(t,ok)=>{out.className='ires small'+(ok?' ok':'');out.textContent=t;};
  const stop=async()=>{alive=false;try{await rd.cancel();}catch(e){}try{rd.releaseLock();}catch(e){}try{await port.close();}catch(e){}};
  WATCH={stop};
- say('Listening to the box over USB: this step ticks itself off once the box has joined your WiFi.');
+ say('Listening to the box over USB: this step ticks itself off once the box has joined your Wi-Fi.');
  const dec=new TextDecoder(),until=Date.now()+20*60000;
  (async()=>{
   while(alive&&Date.now()<until){
@@ -699,12 +699,12 @@ function watchBox(port,reader,rest){
    let i;
    while((i=buf.indexOf('\n'))>=0){
     const l=buf.slice(0,i).trim();buf=buf.slice(i+1);
-    if(l.startsWith('# Setup saved'))say('Setup saved on your phone. Waiting for the box to join your WiFi…');
+    if(l.startsWith('# Setup saved'))say('Setup saved on your phone. Waiting for the box to join your Wi-Fi…');
     let m=l.match(/^# WiFi connected: http:\/\/(\S+?)\.local or http:\/\/(\S+)/);
-    if(m){say('Box set up: '+m[1]+' has joined your WiFi.',true);document.querySelectorAll('.p4body').forEach(e=>e.hidden=true);
+    if(m){say('Box set up: '+m[1]+' has joined your Wi-Fi.',true);document.querySelectorAll('.p4body').forEach(e=>e.hidden=true);
      istepDone(3);showDone(m[1],m[2]);await stop();if(WATCH&&WATCH.stop===stop)WATCH=null;return;}
     m=l.match(/^# Couldn't join (.*): setup page back on/);
-    if(m)say('The box couldn\'t join '+m[1]+', so its setup page is back. Join its WiFi again on your phone and check the WiFi password.');
+    if(m)say('The box couldn\'t join '+m[1]+', so its setup page is back. Join its Wi-Fi again on your phone and check the Wi-Fi password.');
    }
    if(buf.length>20000)buf=buf.slice(-4000);
   }
