@@ -7,7 +7,7 @@
 <meta name="description" content="Build the Automatic Dew Controller (ADC), an ESP32 dew heater controller for one or two straps: parts, numbered wiring diagrams, firmware and settings.">
 <meta property="og:title" content="Build an Automatic Dew Controller (ADC)">
 <meta property="og:description" content="Parts list, numbered wiring sheets and a firmware installer that runs in your browser.">
-<meta property="og:image" content="https://astroimagingtools.com/automatic-dew-controller/img/og.jpg">
+<meta property="og:image" content="https://astroimagingtools.com/automatic-dew-controller/img/og.jpg?v=2">
 <meta property="og:url" content="https://astroimagingtools.com/automatic-dew-controller/build/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Astro imaging tools">
@@ -342,7 +342,7 @@ footer .fgrid > p, footer .fmain > p { max-width: 60ch; }
      <li><b>A strap's negative goes only to its module's LOAD.</b> Wired to − or GND it bypasses the switch and runs flat out. Check, power off, meter on diode test: red on −, black on LOAD reads about 0.5V.</li>
      <li><b>Module + always to 12V</b>, even for a USB strap.</li>
      <li><b>Sensor power from 3V3</b>, never 5V. SDA to SDA, SCL to SCL: swapped, the sensor isn't found at all.</li>
-     <li><b>Never plug the ESP32 into USB while 12V is connected.</b> To update it later, unplug the 12V first, or update over WiFi.</li>
+     <li><b>Never plug the ESP32 into USB while 12V is connected.</b> To update it later, unplug the 12V first.</li>
      <li><b>On the buck, OUT− is joined to IN−</b> on the board: no wire needed.</li>
     </ol>
     <p style="margin-top:16px"><a class="ibtn" id="wirego" href="wiring/" style="text-decoration:none;display:inline-flex;align-items:center">Open the wiring page</a></p>
@@ -387,7 +387,7 @@ footer .fgrid > p, footer .fmain > p { max-width: 60ch; }
  <div class="stephead"><span class="stepno">6</span><h2 id="setuph">Setup and settings</h2></div>
   <p class="forline"><span class="fortag">Your build</span><b class="forwhat"></b><a href="#yours">Change</a></p>
   <p class="mut">A new box sets itself up from your phone, then you fine-tune each strap from its own web page. The starting points for your straps are highlighted below.</p>
- <p><b>First time:</b> a new box runs its own hotspot, <b>ADC-</b> and the box name (e.g. <b>ADC-newt</b>; a name starting with adc, like adc-rc6, is used as it is), password <b>adc-setup</b>. Join it on your phone and the setup page opens by itself (or go to <code>http://192.168.4.1</code>). It asks for the box name, your home WiFi, your own hotspot and update passwords, and what each strap is on, then restarts and joins your WiFi.</p>
+ <p><b>First time:</b> a new box runs its own hotspot, <b>ADC-</b> and the box name (e.g. <b>ADC-newt</b>; a name starting with adc, like adc-rc6, is used as it is), password <b>adc-setup</b>. Join it on your phone and the setup page opens by itself (or go to <code>http://192.168.4.1</code>). It asks for the box name, your home WiFi, your own hotspot and update passwords, and what each strap is on, then, when you tap <b>Restart the box</b>, joins your WiFi.</p>
  <p><b>After that:</b> open <code>http://&lt;box name&gt;.local</code> (e.g. <code>http://adc-rc6.local</code>), or its IP address. Without your WiFi (none found within 20 seconds of power-up) the box starts its hotspot again, with your hotspot password: join it and open <code>http://192.168.4.1</code>. Under Settings, fine-tune each strap and save. <b>Run setup again</b>, under Network and passwords, brings the setup page back.</p>
  <div class="scroll"><table class="stack"><thead><tr><th>Strap on</th><th>Max power</th><th>Trickle</th><th>Why</th></tr></thead><tbody>
   <tr><td>Refractor objective</td><td>100%</td><td>10% above 50% RH</td><td>Keeps the lens a touch above air temperature all night</td></tr>
@@ -397,8 +397,8 @@ footer .fgrid > p, footer .fmain > p { max-width: 60ch; }
   <tr><td>Camera lens</td><td>50–100%</td><td>10% above 50% RH</td><td>Depends on the strap's wattage</td></tr>
  </tbody></table></div>
  <p class="small">Defaults for every channel: off at 7 °C spread, full at 2 °C, 50% fallback if the sensor fails. Still dewing? Start earlier (off at 9 °C) or raise the trickle. Stars softening? Lower that channel's max.</p>
- <h3>NINA and ASCOM</h3>
- <p class="mut">The box speaks ASCOM Alpaca: NINA finds the box on the network with no driver. Under <b>Switch</b>, each channel's power (0–100%) and auto; under <b>Weather</b>, temperature, humidity and dew point. Not saved: a restart returns to auto. The ASIAIR doesn't use ASCOM.</p>
+ <h3>N.I.N.A. and ASCOM</h3>
+ <p class="mut">The box speaks ASCOM Alpaca: N.I.N.A. finds the box on the network with no driver. Under <b>Switch</b>, each channel's power (0–100%) and auto; under <b>Weather</b>, temperature, humidity and dew point. Not saved: a restart returns to auto. The ASIAIR doesn't use ASCOM.</p>
  <h3>Mounting</h3>
  <p class="mut">Sensor outside the box, away from the straps and the ESP32's warmth, under a hood open at the bottom. Near the ESP32 it reads 2–5 °C high: the dew point stays right, but set <b>Air temp correction</b> (minus, towards the safe side) against a shaded thermometer outdoors. Box on the tube or top rail near the straps. Holes on the side facing down while imaging. Print in PETG, not PLA. Conformal-coat the boards if you can.</p>
 </div></section>
@@ -669,9 +669,9 @@ function showDone(name,ip){
  const d=$('idone'),url='http://'+esc(name)+'.local',usb=st.s==='usb';
  d.innerHTML='<h4>All set: '+esc(name)+' is ready</h4><h5>What to do next</h5><ul>'+
   '<li>It\'s on your WiFi at <a href="'+url+'" target="_blank" rel="noopener"><code class="key">'+url+'</code></a> (or <code>http://'+esc(ip)+'</code>). Bookmark it on your phone: that\'s where you watch it and change its settings.</li>'+
-  '<li><b>Unplug the ESP32 from this computer.</b> Then wire it up with the <a href="#wire">sheet below</a> and power it '+(usb?'from a USB power supply or power bank':'from your 12V supply')+'.</li>'+
+  '<li><b>Unplug the ESP32 from this computer.</b> Then wire it up with the <a href="#wire">sheet below</a> and power it from your 12V supply.</li>'+
   '<li><b>Out in the field</b> with no home WiFi, join its own WiFi <b class="key">'+esc(apName(name))+'</b> with your hotspot password and open <code>http://192.168.4.1</code>.</li>'+
-  '<li><b>Future updates:</b> come back to this page, '+(usb?'':'unplug the 12V, ')+'connect the box by USB and install again without erasing. Its WiFi, passwords and settings are kept.</li></ul>';
+  '<li><b>Future updates:</b> come back to this page, unplug the 12V, connect the box by USB and install again without erasing. Its WiFi, passwords and settings are kept.</li></ul>';
  d.hidden=false;$('firmware').hidden=true;   // the panel says how to update
  d.scrollIntoView({block:'center',behavior:'smooth'});
 }

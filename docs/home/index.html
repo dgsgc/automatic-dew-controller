@@ -7,7 +7,7 @@
 <meta name="description" content="A DIY ESP32 dew heater controller for one or two straps: it works out the dew point and heats each strap just enough. Set from your phone, works with N.I.N.A.">
 <meta property="og:title" content="Automatic Dew Controller (ADC)">
 <meta property="og:description" content="Dew heaters that only heat when dew is coming, set from your phone.">
-<meta property="og:image" content="https://astroimagingtools.com/automatic-dew-controller/img/og.jpg">
+<meta property="og:image" content="https://astroimagingtools.com/automatic-dew-controller/img/og.jpg?v=2">
 <meta property="og:url" content="https://astroimagingtools.com/automatic-dew-controller/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Astro imaging tools">
@@ -305,7 +305,7 @@ ul.safe { margin: 6px 0 0; padding-left: 20px; color: var(--text2); } ul.safe li
       <div>
         <p class="muted">The box has ASCOM Alpaca built in, so N.I.N.A. finds it on the network with no driver to install. It shows up as two devices:</p>
         <ul class="safe">
-          <li><b>A switch</b> for the equipment tab and the sequencer: each strap's power (0–100%) and its auto on or off, plus the air temperature, humidity, dew point and supply voltage.</li>
+          <li><b>A switch</b> for the equipment tab and the sequencer: each strap's power (0–100%) and its auto on or off, plus the air temperature, humidity and dew point.</li>
           <li><b>Observing conditions</b>: temperature, humidity and dew point, written into your FITS headers and usable as sequencer conditions.</li>
         </ul>
         <p class="muted">Put the straps on auto at the start of a sequence and off at the end, or hold one at a set power. Changes made from N.I.N.A. are like the page's buttons: a restart goes back to auto.</p>
@@ -320,10 +320,9 @@ ul.safe { margin: 6px 0 0; padding-left: 20px; color: var(--text2); } ul.safe li
         <div class="ncrow ro"><span>Air temperature</span><b>7.2 °C</b></div>
         <div class="ncrow ro"><span>Humidity</span><b>79%</b></div>
         <div class="ncrow ro"><span>Dew point</span><b>3.8 °C</b></div>
-        <div class="ncrow ro"><span>Supply voltage</span><b>12.4 V</b></div>
         <div class="ncdev"><b>adc-rc6 Conditions</b><span>Alpaca</span></div>
         <div class="ncrow ro"><span>Temperature · Humidity · Dew point</span><b>FITS</b></div>
-        <p class="nccap">Switch names follow your strap names. Supply voltage only on boards that measure it. Example readings.</p>
+        <p class="nccap">Switch names follow your strap names. Example readings.</p>
       </div>
     </div>
   </div>
