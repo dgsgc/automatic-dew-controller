@@ -118,7 +118,7 @@ After `ADCSET OK` the page keeps the port open and listens for the box's log lin
 the phone setup is saved, then `# WiFi connected: http://NAME.local or http://IP` once it has joined the home
 WiFi, which ticks off the last step and shows a final panel. The port stays open because reopening it
 resets an original ESP32 (DTR/RTS) mid-setup; on the C3, S3 and S2 the USB link drops when the box restarts,
-so the page waits for it to come back and opens it again. It gives up after 20 minutes, and stops listening
+so the page waits for it to come back and opens it again. After an install, an S3 (and an S2) may stay in flashing mode until its RESET button is pressed: the install tool's restart over USB doesn't always take. It gives up after 20 minutes, and stops listening
 before any other step uses the port.
 
 The page reuses the port Chrome already allows (`navigator.serial.getPorts()`) when there's exactly one, so
@@ -142,6 +142,6 @@ or the images.
 ## Roadmap
 
 - Outdoor tests to settle the air temperature correction for a sensor beside the box.
-- Test the S3 and S2 builds on real boards.
+- Test the S2 build on a real board (the S3 passed a full install and setup on a bare board, 7 Dec 2026).
 - The custom PCB ([hardware/adc-board/](../hardware/adc-board/README.md)).
 - Possibly: a low-voltage cut-off for battery use.
