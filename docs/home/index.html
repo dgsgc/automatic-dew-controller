@@ -254,6 +254,18 @@ header .wrap { min-height: 72px; }
 footer a.fbtn.gh { background: var(--text); border-color: var(--text); color: #0f1216; font-weight: 600; }
 footer a.fbtn.gh:hover { background: #fff; border-color: #fff; }
 footer .fgrid > p, footer .fmain > p { max-width: 60ch; }
+/* feature cards, as on the Target Planner page */
+.feats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 30px 24px; margin-top: 8px; }
+.feat { display: flex; flex-direction: column; gap: 12px; }
+.feat .shot { aspect-ratio: 16 / 10; }
+.feat .shot img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+.feat.tall .shot { background: #11151a; }
+.feat.tall .shot img { object-fit: contain; object-position: center; }
+.feat h3 { margin: 0 0 4px; }
+.feat p { color: var(--text2); margin: 0; }
+.feat .ninashot { background: #11151a; display: grid; place-items: center; padding: 14px; }
+.feat .ninashot .ninacard { width: min(100%, 360px); }
+@media (max-width: 820px) { .feats { grid-template-columns: 1fr; } }
 .ctlh { font-size: 21px; margin: 34px 0 6px; }
 .ninagrid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 34px; align-items: start; }
 .ninacard { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; font-size: 14.5px; }
@@ -309,13 +321,20 @@ ul.safe { margin: 6px 0 0; padding-left: 20px; color: var(--text2); } ul.safe li
 <section id="why">
   <div class="wrap">
     <h2>Features</h2>
-    <div class="points">
-      <div class="point"><h3>Heat only when it's needed</h3><p>On a dry night the straps stay off. As the air nears its dew point the power rises, reaching full when dew is close. Less battery, and no needless warmth near the optics.</p></div>
-      <div class="point"><h3>Each strap its own limits</h3><p>Name each strap and set its maximum and a gentle all-night trickle. An RC or SCT's primary can stay at 40% so it doesn't stir up tube currents, while the secondary gets all it needs.</p></div>
-      <div class="point"><h3>Fails safe</h3><p>If the sensor fails, the straps run at a steady fallback power instead of going off. A soaked sensor dries itself with its own heater.</p></div>
-      <div class="point"><h3>On your phone</h3><p>No app: open the box's page in any browser, on your home Wi-Fi or on the box's own hotspot in the field. Red night mode keeps your eyes dark-adapted.</p></div>
-      <div class="point"><h3>Works with N.I.N.A.</h3><p>The box speaks ASCOM Alpaca, so N.I.N.A. finds it on the network with no driver: each strap's power, and the temperature, humidity and dew point.</p></div>
-      <div class="point"><h3>Installs from your browser</h3><p>No Arduino IDE: plug the ESP32 into a computer, open the build guide in Chrome or Edge and install. Then join the box's Wi-Fi on your phone: its setup page opens by itself.</p></div>
+    <div class="feats">
+      <article class="feat"><a class="shot zoom" href="img/status.jpg" aria-label="Show larger: The box's page: air 7.2 degrees, humidity 79%, dew point 3.8, spread 3.4; the secondary strap at 72% and the primary at its 40% limit"><img src="img/status.jpg" width="600" height="1298" alt="The box's page: air 7.2 degrees, humidity 79%, dew point 3.8, spread 3.4; the secondary strap at 72% and the primary at its 40% limit" loading="lazy"></a><div><h3>Heat only when it's needed</h3><p>On a dry night the straps stay off. As the air nears its dew point the power rises, reaching full when dew is close. Less battery, and no needless warmth near the optics.</p></div></article>
+      <article class="feat"><a class="shot zoom" href="img/settings.jpg" aria-label="Show larger: Settings: box name, sensor fault power, air temperature correction, channels, and each strap's name, spread limits, max, trickle and probe settings"><img src="img/settings.jpg" style="object-position:center 40%" width="600" height="1298" alt="Settings: box name, sensor fault power, air temperature correction, channels, and each strap's name, spread limits, max, trickle and probe settings" loading="lazy"></a><div><h3>Each strap its own limits</h3><p>Name each strap and set its maximum and a gentle all-night trickle. An RC or SCT's primary can stay at 40% so it doesn't stir up tube currents, while the secondary gets all it needs.</p></div></article>
+      <article class="feat"><a class="shot zoom" href="img/failsafe.jpg" aria-label="Show larger: The box's page after a sensor failure: a red Fallback badge, no readings, and each strap at its fallback power, capped by its maximum"><img src="img/failsafe.jpg" width="600" height="1298" alt="The box's page after a sensor failure: a red Fallback badge, no readings, and each strap at its fallback power, capped by its maximum" loading="lazy"></a><div><h3>Fails safe</h3><p>If the sensor fails, the straps run at a steady fallback power instead of going off. A soaked sensor dries itself with its own heater.</p></div></article>
+      <article class="feat"><a class="shot zoom" href="img/night.jpg" aria-label="Show larger: The box's page in red night mode"><img src="img/night.jpg" width="600" height="1298" alt="The box's page in red night mode" loading="lazy"></a><div><h3>On your phone</h3><p>No app: open the box's page in any browser, on your home Wi-Fi or on the box's own hotspot in the field. Red night mode keeps your eyes dark-adapted.</p></div></article>
+      <article class="feat"><div class="shot ninashot"><div class="ninacard" role="img" aria-label="What N.I.N.A. sees for a two-strap box named adc-rc6">
+        <div class="nchead">What N.I.N.A. sees</div>
+        <div class="ncdev"><b>adc-rc6 Switch</b><span>Alpaca</span></div>
+        <div class="ncrow"><span>Secondary power</span><b>72%</b></div>
+        <div class="ncrow"><span>Primary power</span><b>40%</b></div>
+        <div class="ncdev"><b>adc-rc6 Conditions</b><span>Alpaca</span></div>
+        <div class="ncrow ro"><span>Temperature · Humidity · Dew point</span><b>FITS</b></div>
+      </div></div><div><h3>Works with N.I.N.A.</h3><p>The box speaks ASCOM Alpaca, so N.I.N.A. finds it on the network with no driver: each strap's power, and the temperature, humidity and dew point.</p></div></article>
+      <article class="feat"><a class="shot zoom" href="img/install.jpg" aria-label="Show larger: The build guide's firmware step in a browser: Connect and detect, then Install ADC firmware"><img src="img/install.jpg" width="1600" height="1000" alt="The build guide's firmware step in a browser: Connect and detect, then Install ADC firmware" loading="lazy"></a><div><h3>Installs from your browser</h3><p>No Arduino IDE: plug the ESP32 into a computer, open the build guide in Chrome or Edge and install. Then join the box's Wi-Fi on your phone: its setup page opens by itself.</p></div></article>
     </div>
   </div>
 </section>
@@ -323,42 +342,19 @@ ul.safe { margin: 6px 0 0; padding-left: 20px; color: var(--text2); } ul.safe li
 <section id="controls">
   <div class="wrap">
     <h2>How you use it</h2>
-    <p class="muted">Run it from its own web page on your phone, or from N.I.N.A. with the rest of your rig. Both work at the same time.</p>
-
-    <h3 class="ctlh">Its own web page</h3>
-    <p class="muted">No app to install: open the box's page in any browser, on your home Wi-Fi or on the box's own hotspot in the field. Readings, each strap's power with a quick manual override, and every setting.</p>
-    <div class="grid3">
-      <div><div class="shot phone"><img src="img/status.jpg" width="600" height="1298" alt="The box's page: air 7.2 degrees, humidity 79%, dew point 3.8, spread 3.4; the secondary strap at 72% and the primary at its 40% limit" loading="lazy"></div><p class="cap">Readings and each strap's power.</p></div>
-      <div><div class="shot phone"><img src="img/settings.jpg" width="600" height="1298" alt="Settings: box name, sensor fault power, air temperature correction, channels, and each strap's name, spread limits, max, trickle and probe settings" loading="lazy"></div><p class="cap">Settings for the box and each strap.</p></div>
-      <div><div class="shot phone"><img src="img/night.jpg" width="600" height="1298" alt="The same page in red night mode" loading="lazy"></div><p class="cap">Night mode at the scope.</p></div>
-    </div>
-    <p class="small">Example readings.</p>
-
+    <ol class="steps">
+      <li><h3>Build it and install the firmware</h3><p>The <a href="build/">build guide</a> lists the parts and installs the firmware from your browser.</p></li>
+      <li><h3>Set it up from your phone</h3><p>Join the box's Wi-Fi and its setup page opens by itself. Name each strap and set its maximum and trickle.</p></li>
+      <li><h3>Leave it on auto</h3><p>The straps stay off on a dry night and warm up as the air nears its dew point.</p></li>
+      <li><h3>Check it when you like</h3><p>Open its page on your phone, or run it from N.I.N.A. with the rest of your rig. Both work at the same time.</p></li>
+    </ol>
     <h3 class="ctlh">In N.I.N.A.</h3>
-    <div class="ninagrid">
-      <div>
-        <p class="muted">The box has ASCOM Alpaca built in, so N.I.N.A. finds it on the network with no driver to install. It shows up as two devices:</p>
-        <ul class="safe">
-          <li><b>A switch</b> for the equipment tab and the sequencer: each strap's power (0–100%) and its auto on or off, plus the air temperature, humidity and dew point.</li>
-          <li><b>Observing conditions</b>: temperature, humidity and dew point, written into your FITS headers and usable as sequencer conditions.</li>
-        </ul>
-        <p class="muted">Put the straps on auto at the start of a sequence and off at the end, or hold one at a set power. Changes made from N.I.N.A. are like the page's buttons: a restart goes back to auto.</p>
-      </div>
-      <div class="ninacard" role="img" aria-label="What N.I.N.A. sees for a two-strap box named adc-rc6">
-        <div class="nchead">What N.I.N.A. sees</div>
-        <div class="ncdev"><b>adc-rc6 Switch</b><span>Alpaca</span></div>
-        <div class="ncrow"><span>Secondary power</span><b>72%</b></div>
-        <div class="ncrow"><span>Secondary auto</span><b class="on">On</b></div>
-        <div class="ncrow"><span>Primary power</span><b>40%</b></div>
-        <div class="ncrow"><span>Primary auto</span><b class="on">On</b></div>
-        <div class="ncrow ro"><span>Air temperature</span><b>7.2 °C</b></div>
-        <div class="ncrow ro"><span>Humidity</span><b>79%</b></div>
-        <div class="ncrow ro"><span>Dew point</span><b>3.8 °C</b></div>
-        <div class="ncdev"><b>adc-rc6 Conditions</b><span>Alpaca</span></div>
-        <div class="ncrow ro"><span>Temperature · Humidity · Dew point</span><b>FITS</b></div>
-        <p class="nccap">Switch names follow your strap names. Example readings.</p>
-      </div>
-    </div>
+    <p class="muted">The box has ASCOM Alpaca built in, so N.I.N.A. finds it on the network with no driver to install. It shows up as two devices:</p>
+    <ul class="safe">
+      <li><b>A switch</b> for the equipment tab and the sequencer: each strap's power (0–100%) and its auto on or off, plus the air temperature, humidity and dew point.</li>
+      <li><b>Observing conditions</b>: temperature, humidity and dew point, written into your FITS headers and usable as sequencer conditions.</li>
+    </ul>
+    <p class="muted">Put the straps on auto at the start of a sequence and off at the end, or hold one at a set power. Changes made from N.I.N.A. are like the page's buttons: a restart goes back to auto.</p>
   </div>
 </section>
 
@@ -450,6 +446,24 @@ ul.safe { margin: 6px 0 0; padding-left: 20px; color: var(--text2); } ul.safe li
   h.querySelectorAll('nav a').forEach(function (a) { a.addEventListener('click', function () { set(false); }); });
   document.addEventListener('click', function (e) { if (!h.contains(e.target)) set(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+})();
+</script>
+<dialog id="zoom" aria-label="Larger picture"><img alt=""><div class="zbar"><span id="zoomCap"></span><button type="button" id="zoomClose" aria-label="Close">×</button></div></dialog>
+<script>
+(() => {
+  const d = document.getElementById("zoom");
+  if (!d || typeof d.showModal !== "function") return;
+  const img = d.querySelector("img"), cap = document.getElementById("zoomCap");
+  document.querySelectorAll("a.zoom").forEach(a => a.addEventListener("click", e => {
+    e.preventDefault();
+    img.src = a.href; img.alt = a.querySelector("img").alt;
+    const h = a.parentElement.querySelector("h3"); cap.textContent = h ? h.textContent : "";
+    d.showModal(); d.scrollTop = 0;
+  }));
+  const close = () => d.close();
+  document.getElementById("zoomClose").addEventListener("click", close);
+  img.addEventListener("click", close);
+  d.addEventListener("click", e => { if (e.target === d) close(); });
 })();
 </script>
 </body>
