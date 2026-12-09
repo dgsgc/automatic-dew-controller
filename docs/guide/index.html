@@ -302,7 +302,7 @@ footer .fgrid > p, footer .fmain > p { max-width: 60ch; }
   <div class="card inst">
   <h3>Install from this page</h3>
   <p class="small">Plug the bare ESP32 into this computer by USB: nothing else wired, and <b>never with 12V connected</b>. Needs Chrome or Edge on a computer. No Arduino IDE, no passwords in files.</p>
-  <p class="small mut" id="remport" hidden>Using the board you picked before, so Chrome won't ask each time. <a href="#" id="otherport">Choose another port</a></p>
+  <p class="small mut" id="remport" hidden>Using the board you picked earlier on this page, so Chrome won't ask again. <a href="#" id="otherport">Choose another port</a></p>
   <ol class="isteps" id="isteps">
    <li class="cur"><b>Detect your board.</b> Pick its USB port when asked: Your build switches to the board it finds.<br>
     <button type="button" class="ibtn" id="detect">Connect and detect</button><span class="ires small" id="detres" aria-live="polite"></span></li>
@@ -633,13 +633,19 @@ $('chkbtn').addEventListener('click',async()=>{
   o.innerHTML='<div class="verdict v-warn"><b>The board didn\'t answer</b>'+esc(String(e&&e.message||e))+'. Hold BOOT, tap RESET (EN or RST), let go of BOOT, then try again. Close the Arduino IDE\'s Serial Monitor if it\'s open.</div>';
  }
 });
-// ---- the USB port: Chrome remembers a board once it's picked, so use it without asking again
-// when it's the only one (getPorts lists only those already allowed). "Choose another port" asks once.
-let REM=[],PICKANY=false;const REMHTML=$('remport').innerHTML;
-async function remPorts(){try{REM=await navigator.serial.getPorts();}catch(e){REM=[];}if(!PICKANY)$('remport').innerHTML=REMHTML;$('remport').hidden=REM.length!==1;}
+// ---- the USB port: reuse a board picked on this page during this visit, so Chrome doesn't ask again.
+// Chrome remembers allowed ports for the whole site (getPorts), so a board allowed on another tool's page
+// is never used without asking. A board that restarts (native USB) comes back as the same kind: keep it.
+// "Choose another port" asks once.
+let PICKED=null,PICKANY=false;const REMHTML=$('remport').innerHTML;
+const sameKind=(a,b)=>{try{const x=a.getInfo(),y=b.getInfo();return x.usbVendorId===y.usbVendorId&&x.usbProductId===y.usbProductId;}catch(e){return false;}};
+async function remPorts(ev){
+ let ports=[];try{ports=await navigator.serial.getPorts();}catch(e){}
+ if(PICKED&&!ports.includes(PICKED)){const c=ev&&ev.type==='connect'&&ev.target;PICKED=c&&ports.includes(c)&&sameKind(c,PICKED)?c:(ev&&ev.type==='disconnect'?PICKED:null);}
+ if(!PICKANY)$('remport').innerHTML=REMHTML;$('remport').hidden=!(PICKED&&ports.includes(PICKED));}
 async function getPort(){
- if(!PICKANY&&REM.length===1)return REM[0];
- PICKANY=false;const p=await navigator.serial.requestPort();remPorts();return p;
+ if(!PICKANY&&PICKED&&(await navigator.serial.getPorts()).includes(PICKED))return PICKED;
+ PICKANY=false;PICKED=await navigator.serial.requestPort();remPorts();return PICKED;
 }
 if('serial' in navigator){remPorts();navigator.serial.addEventListener('connect',remPorts);navigator.serial.addEventListener('disconnect',remPorts);}
 $('remport').addEventListener('click',e=>{if(e.target.id!=='otherport')return;e.preventDefault();PICKANY=true;$('remport').textContent='Chrome will ask for the port next time.';});
