@@ -108,7 +108,7 @@ behaviour, the default), *master*, or *remote*.
    backup. Link status on both pages. Prove range and the failover by unplugging the master.
 2. **Phase 2 (small extras, if wanted after the test):** a link from the master's page to each remote's
    page (the master would need the remote's IP address in its reply); remotes in the guiding monitor via
-   the master's `remotes` field (tell the "Astro guiding monitor" chat first).
+   the master's `remotes` field (tell the "Astro Rig Monitor" chat first).
 3. **Phase 3 (optional):** sensorless remotes, relayed updates, and a "remote" section in the public build
    guide.
 
