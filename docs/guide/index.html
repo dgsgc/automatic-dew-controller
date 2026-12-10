@@ -85,6 +85,8 @@ section{padding:clamp(36px,5vw,64px) 0;border-bottom:1px solid var(--line)}
 .qs{display:flex;flex-wrap:wrap;gap:12px 22px;margin:10px 0 2px;align-items:flex-end}.qs select,.qs input{font:inherit;font-size:15px;font-weight:600;height:48px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-ctl);background-color:var(--panel);color:var(--text);transition:border-color .15s}.qs select{-webkit-appearance:none;appearance:none;padding-right:42px;cursor:pointer;max-width:100%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23a9b2bf' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:18px}.qs select option,.qs select optgroup{background:var(--panel);color:var(--text)}.qs select option:disabled{color:var(--muted)}.qs input{width:12em}.qs input::placeholder{color:var(--muted);font-weight:400}.qs select:hover,.qs input:hover{border-color:#3a424d}.qs select:focus-visible,.qs input:focus-visible,.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ibtn,esp-web-install-button button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:8px 18px;border:0;border-radius:6px;background:var(--accent);color:var(--on-accent);cursor:pointer;margin:6px 10px 0 0}
 .ires{display:block;margin-top:6px}.ires.ok{color:var(--accent)}
+.ires.err{position:relative;margin-top:10px;padding:10px 14px 10px 40px;border:1px solid rgba(229,83,75,.55);border-left:4px solid var(--alert);border-radius:8px;background:rgba(229,83,75,.12);color:var(--text);font-size:15.5px;font-weight:500}
+.ires.err::before{content:"!";position:absolute;left:12px;top:10px;width:20px;height:20px;border-radius:50%;background:var(--alert);color:#fff;font:700 14px/20px system-ui,sans-serif;text-align:center}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .sheetgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
 @media(max-width:980px){.sheetgrid{grid-template-columns:minmax(0,1fr)}}
@@ -308,8 +310,8 @@ footer .fgrid > p, footer .fmain > p { max-width: 60ch; }
     <button type="button" class="ibtn" id="detect">Connect and detect</button><span class="ires small" id="detres" aria-live="polite"></span></li>
    <li><b>Install the firmware.</b> Pick the same port. On a new board, choose to erase it.<br>
     <esp-web-install-button manifest="firmware/manifest.json"><button slot="activate" type="button">Install ADC firmware <span id="fwver"></span></button>
-     <span slot="unsupported" class="ires small">This browser can't reach USB devices: use Chrome or Edge on a computer.</span>
-     <span slot="not-allowed" class="ires small">Installing needs the page opened from its https web address.</span></esp-web-install-button><span class="ires small" id="instres" aria-live="polite"></span></li>
+     <span slot="unsupported" class="ires err">This browser can't reach USB devices: use Chrome or Edge on a computer.</span>
+     <span slot="not-allowed" class="ires err">Installing needs the page opened from its https web address.</span></esp-web-install-button><span class="ires small" id="instres" aria-live="polite"></span></li>
    <li><b>Put your answers on the box.</b> Close the install window first, then pick the same port. The box takes the strap names, power limits and box name from <a href="#yours">Your build</a> and restarts.<br>
     <button type="button" class="ibtn" id="apply">Send settings to the box</button><span class="ires small" id="applyres" aria-live="polite"></span></li>
    <li><b>Finish on your phone.</b> <span class="p4body">Leave the box on its USB cable for this.</span>
@@ -660,7 +662,7 @@ document.querySelector('esp-web-install-button button[slot=activate]').addEventL
   try{
    await import('https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-dialog-ChRWE6GU.js');
    await port.open({baudRate:115200,bufferSize:8192});
-  }catch(err){$('instres').className='ires small';$('instres').textContent='Couldn\'t open the port ('+(err&&err.message||err)+'). Close any other page or program using it, then try again.';return;}
+  }catch(err){fail($('instres'),'Couldn\'t open the port ('+(err&&err.message||err)+'). Close any other page or program using it, then try again.');return;}
   const d=document.createElement('ewt-install-dialog');
   d.port=port;d.manifestPath='firmware/manifest.json';
   d.addEventListener('closed',()=>{port.close().catch(()=>{});},{once:true});
@@ -681,10 +683,13 @@ function showDone(name,ip){
  d.hidden=false;$('firmware').hidden=true;   // the panel says how to update
  d.scrollIntoView({block:'center',behavior:'smooth'});
 }
+// A failure: red box with a ! so it can't be missed; screen readers hear it at once.
+function fail(out,t,html){out.className='ires err';out.setAttribute('role','alert');if(html)out.innerHTML=t;else out.textContent=t;if(out.getBoundingClientRect().bottom>innerHeight||out.getBoundingClientRect().top<0)out.scrollIntoView({block:'center',behavior:'smooth'});}
+function note(out,cls){out.className='ires small'+(cls?' '+cls:'');out.removeAttribute('role');}
 async function stopWatch(){if(WATCH){const w=WATCH;WATCH=null;await w.stop();}}
 function watchBox(port,reader,rest){
  const out=$('p4res');let alive=true,rd=reader,buf=rest;
- const say=(t,ok)=>{out.className='ires small'+(ok?' ok':'');out.textContent=t;};
+ const say=(t,ok)=>{if(ok==='err')return fail(out,t);note(out,ok?'ok':'');out.textContent=t;};
  const stop=async()=>{alive=false;try{await rd.cancel();}catch(e){}try{rd.releaseLock();}catch(e){}try{await port.close();}catch(e){}};
  WATCH={stop};
  say('Listening to the box over USB: this step ticks itself off once the box has joined your Wi-Fi.');
@@ -700,7 +705,7 @@ function watchBox(port,reader,rest){
      const t=setTimeout(()=>{navigator.serial.removeEventListener('connect',f);res(null);},90000);navigator.serial.addEventListener('connect',f);});
     if(!alive)return;
     try{if(!back)throw 0;port=back;await new Promise(r=>setTimeout(r,500));await port.open({baudRate:115200});rd=port.readable.getReader();continue;}
-    catch(e2){say('Lost the USB link to the box: check its page on your phone instead.');if(WATCH&&WATCH.stop===stop)WATCH=null;return;}
+    catch(e2){say('Lost the USB link to the box: check its page on your phone instead.','err');if(WATCH&&WATCH.stop===stop)WATCH=null;return;}
    }
    let i;
    while((i=buf.indexOf('\n'))>=0){
@@ -710,7 +715,7 @@ function watchBox(port,reader,rest){
     if(m){say('Box set up: '+m[1]+' has joined your Wi-Fi.',true);document.querySelectorAll('.p4body').forEach(e=>e.hidden=true);
      istepDone(3);showDone(m[1],m[2]);await stop();if(WATCH&&WATCH.stop===stop)WATCH=null;return;}
     m=l.match(/^# Couldn't join (.*): setup page back on/);
-    if(m)say('The box couldn\'t join '+m[1]+', so its setup page is back. Join its Wi-Fi again on your phone and check the Wi-Fi password.');
+    if(m)say('The box couldn\'t join '+m[1]+', so its setup page is back. Join its Wi-Fi again on your phone and check the Wi-Fi password.','err');
    }
    if(buf.length>20000)buf=buf.slice(-4000);
   }
@@ -744,29 +749,29 @@ new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.loc
  ewtDone(n),n.addEventListener('closed',()=>{
   remPorts();
   const st2=n._installState&&n._installState.state,out=$('instres');
-  if(st2==='finished'){out.className='ires small ok';out.textContent='Installed ADC firmware '+$('fwver').textContent+'.'+(st.b==='s3'||st.b==='s2'?' Now press the board\'s RESET button once, so it starts the new firmware.':'');istepDone(1);}
-  else if(st2==='error'){out.className='ires small';out.textContent='The install didn\'t finish: '+(n._installState.message||'it stopped with an error')+'. Unplug the board, plug it back in and try again.';}
+  if(st2==='finished'){note(out,'ok');out.textContent='Installed ADC firmware '+$('fwver').textContent+'.'+(st.b==='s3'||st.b==='s2'?' Now press the board\'s RESET button once, so it starts the new firmware.':'');istepDone(1);}
+  else if(st2==='error'){fail(out,'The install didn\'t finish: '+(n._installState.message||'it stopped with an error')+'. Unplug the board, plug it back in and try again.');}
  },{once:true});})
  .observe(document.body,{childList:true});
 $('detect').addEventListener('click',async()=>{
  await stopWatch();
- const out=$('detres');out.className='ires small';
+ const out=$('detres');note(out);
  let port;
  try{port=await getPort();}catch(e){out.textContent='No port chosen.';return;}
  out.textContent='Talking to the board…';
  try{
   const info=await readBoard(port),b=CHIP[info.chip];
   const found='Found '+info.desc+(info.flash?', '+info.flash+' flash':'');
-  if(!b){out.textContent=found+'. The ADC firmware can\'t be installed on it: '+noGo(info.chip)+'.';return;}
-  if(info.mb&&info.mb<4){out.textContent=found+'. The firmware needs 4 MB of flash, so it can\'t be installed on this board.';return;}
+  if(!b){fail(out,found+'. The ADC firmware can\'t be installed on it: '+noGo(info.chip)+'.');return;}
+  if(info.mb&&info.mb<4){fail(out,found+'. The firmware needs 4 MB of flash, so it can\'t be installed on this board.');return;}
   st.b=b;render();
   chk={info,fam:b};if(!$('chkout').hidden)chkRender();
-  out.className='ires small ok';
+  note(out,'ok');
   out.textContent=found+': the '+BOARD[b]+' firmware. Your build, the parts and the wiring sheet now use it.';
   istepDone(0);
  }catch(e){
   try{await port.close();}catch(_){}
-  out.textContent='The board didn\'t answer ('+(e&&e.message||e)+'). Hold BOOT, tap RESET (EN or RST), let go of BOOT, then try again. Close the Arduino IDE\'s Serial Monitor if it\'s open.';
+  fail(out,'The board didn\'t answer ('+(e&&e.message||e)+'). Hold BOOT, tap RESET (EN or RST), let go of BOOT, then try again. Close the Arduino IDE\'s Serial Monitor if it\'s open.');
  }
 });
 
@@ -779,11 +784,11 @@ function adcsetLine(){
 }
 $('apply').addEventListener('click',async()=>{
  await stopWatch();
- const out=$('applyres');out.className='ires small';
- if(!cleanName(qa.name)){$('q-name').dataset.tried='1';nameNote();out.innerHTML='Give the box a name first, in <a href="#yours">Your build</a>.';$('q-name').focus();$('q-name').scrollIntoView({block:'center'});return;}
+ const out=$('applyres');note(out);
+ if(!cleanName(qa.name)){$('q-name').dataset.tried='1';nameNote();fail(out,'Give the box a name first, in <a href="#yours">Your build</a>.',true);$('q-name').focus();$('q-name').scrollIntoView({block:'center'});return;}
  let port;
  try{port=await getPort();}catch(e){out.textContent='No port chosen.';return;}
- try{await port.open({baudRate:115200});}catch(e){out.textContent='Couldn\'t open the port ('+(e&&e.message||e)+'). Close the install window, the Arduino IDE\'s Serial Monitor or any other page using it, then try again.';return;}
+ try{await port.open({baudRate:115200});}catch(e){fail(out,'Couldn\'t open the port ('+(e&&e.message||e)+'). Close the install window, the Arduino IDE\'s Serial Monitor or any other page using it, then try again.');return;}
  out.textContent='Sending…';
  const line=new TextEncoder().encode(adcsetLine());
  const reader=port.readable.getReader(),writer=port.writable.getWriter();
@@ -800,9 +805,9 @@ $('apply').addEventListener('click',async()=>{
  if(!ok){try{reader.releaseLock();await port.close();}catch(e){}}
  // Keep listening on the same open port: reopening it would restart an original ESP32 mid-setup.
  else{const k=buf.indexOf(ok);watchBox(port,reader,buf.slice(k+ok.length));}
- if(!ok){out.textContent='The box didn\'t answer. Check the firmware is installed (step 2), tap its reset button, and try again.';return;}
+ if(!ok){fail(out,'The box didn\'t answer. Check the firmware is installed (step 2), tap its reset button, and try again.');return;}
  let j=null;try{j=JSON.parse(ok);}catch(e){}
- out.className='ires small ok';
+ note(out,'ok');
  out.textContent='Saved on '+(j&&j.name?j.name:'the box')+': '+[0,1].slice(0,+st.n).map(i=>USES[qa.u[i]][1]+' max '+USES[qa.u[i]][2]+'%').join(', ')+'. It restarts with these settings.';
  // Step 4 now shows the names the box reports. A note only when step 4 doesn't fit:
  // a box already set up (an update), or a hotspot password already changed.
