@@ -450,8 +450,8 @@ const CHIPS={
   [['ESP32-C3 Super Mini','tested; small, but a weak antenna: keep the box near the router'],['Espressif ESP32-C3-DevKitM-1 or DevKitC-02','better antenna; its RGB LED shares GPIO 8 and may flicker']]],
  s3:['ESP32-S3','ESP32-S3 board','"ESP32-S3-DevKitC-1" or "ESP32-S3 Super Mini", headers soldered','Tested: press its RESET button once after installing',
   [['Espressif ESP32-S3-DevKitC-1','either USB-C port works'],['ESP32-S3 Super Mini, Waveshare ESP32-S3-Zero','small; the S3-Zero\'s 5V pad takes power in']]],
- s2:['ESP32-S2','ESP32-S2 board','"LOLIN S2 Mini" or "ESP32-S2-Saola-1", 4 MB, headers soldered','Not yet tried on hardware',
-  [['LOLIN S2 Mini','small; its 5V pin is labelled VBUS'],['Espressif ESP32-S2-Saola-1','Espressif\'s own S2 board']]],
+ s2:['ESP32-S2','ESP32-S2 board','"LOLIN S2 Mini" or "ESP32-S2-Saola-1", 4 MB, headers soldered','Tested: press its RESET button once after installing',
+  [['LOLIN S2 Mini','tested; small, and its 5V pin is labelled VBUS'],['Espressif ESP32-S2-Saola-1','Espressif\'s own S2 board']]],
 };
 const NOTSUP=[['Seeed XIAO boards','their 5V pin is the USB supply'],['ESP32-H2','no Wi-Fi'],['ESP32-CAM','the camera uses the pins'],['ESP32-C6','dropped: no gain for a dew box, and its firmware is nearest the space limit'],['ESP32-C2, C5 or P4','no firmware for these chips yet'],['ESP8266 (NodeMCU, Wemos D1 mini)','an older chip'],['Arduino boards','no Wi-Fi']];
 const BOARD={devkit:'original ESP32',c3:'ESP32-C3',s3:'ESP32-S3',s2:'ESP32-S2'};
