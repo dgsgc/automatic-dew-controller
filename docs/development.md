@@ -36,7 +36,8 @@ use** setting, after a restart; most boxes use one or two).
 | WiFi transmit power | 19.5 dBm | 13 dBm (Super Mini antennas fail at full power) | 19.5 dBm |
 
 The output pins are not boot pins and float low at start-up, so the straps stay off while the chip boots.
-The CPU runs at 80 MHz: plenty for the job, and less warmth next to the sensor.
+The CPU runs at 80 MHz: plenty for the job, and less warmth next to the sensor. The S2 stays at 240 MHz: its single
+core at 80 MHz is too slow for the WiFi password handshake (it timed out every time on a LOLIN S2 Mini, 10 Dec 2026).
 
 ## Control
 
@@ -121,8 +122,8 @@ resets an original ESP32 (DTR/RTS) mid-setup; on the C3, S3 and S2 the USB link 
 so the page waits for it to come back and opens it again. After an install, an S3 (and an S2) may stay in flashing mode until its RESET button is pressed: the install tool's restart over USB doesn't always take. It gives up after 20 minutes, and stops listening
 before any other step uses the port.
 
-The page reuses the port Chrome already allows (`navigator.serial.getPorts()`) when there's exactly one, so
-Chrome doesn't ask each time; **Choose another port** asks again. For that, the install button opens ESP Web
+The page reuses a port picked earlier on the same page visit, so Chrome doesn't ask each time (Chrome's
+permission covers the whole site, so a port allowed on another page isn't reused); **Choose another port** asks again. For that, the install button opens ESP Web
 Tools' `ewt-install-dialog` itself, and its **Next** after an install is changed to **Done** to close it.
 
 Installing from the page needs Chrome or Edge on a computer, and the page served from its own https
@@ -142,6 +143,5 @@ or the images.
 ## Roadmap
 
 - Outdoor tests to settle the air temperature correction for a sensor beside the box.
-- Test the S2 build on a real board (the S3 passed a full install and setup on a bare board, 7 Dec 2026).
 - The custom PCB ([hardware/adc-board/](../hardware/adc-board/README.md)).
 - Possibly: a low-voltage cut-off for battery use.

@@ -70,7 +70,7 @@
 #define LINK_KEY ""
 #endif
 
-#define FW_VERSION "2.11.3"
+#define FW_VERSION "2.11.4"
 
 // ======================= Fixed configuration =======================
 
@@ -1259,8 +1259,11 @@ void wifiLoop(unsigned long now) {
 
 void setup() {
   // 80 MHz is plenty for this job and WiFi works at it; the default 240 MHz
-  // warms the box, and the sensor beside it reads high.
+  // warms the box, and the sensor beside it reads high. Not on the S2: its single
+  // core at 80 MHz is too slow for the WiFi password handshake, so it never joins.
+#ifndef CONFIG_IDF_TARGET_ESP32S2
   setCpuFrequencyMhz(80);
+#endif
   // The channel count is a setting, so read the settings first (a few ms; the
   // outputs float until then, which leaves the optocouplers off), then set
   // the outputs low.
