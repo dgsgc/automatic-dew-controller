@@ -140,9 +140,12 @@ Under **Network and passwords** on the box's page:
 | Setting | What it does |
 |---|---|
 | Home WiFi name and password | The network the box joins. With none set, or none found within 20 s of power-up, it starts its own hotspot |
+| Second WiFi name and password | Optional, such as a garden or observatory network. At power-up the box joins whichever it can see (the stronger if both) and tries the other if that fails |
 | Hotspot password | For the box's own hotspot, ADC- and the box name (page at http://192.168.4.1). It's `adc-setup` until the setup page changes it |
 | Update password | Allows firmware updates over WiFi. Until it's set, updates over WiFi are off |
 | Link key | Signs master/remote packets; every box in a group needs the same one. Blank: the update password |
+
+**Find networks** lists the WiFi names the box can see: then tap a name box to pick one instead of typing it.
 
 Passwords are never shown, only whether each is set; leave one blank to keep it. Once an update password is set,
 any change here needs it. Restart the box to use new details.
@@ -173,5 +176,5 @@ every 30 seconds or so. Read it only (GET): never change settings from a script.
 - **Before a night:** glance at the page. State OK, readings sensible (compare with a weather app).
 - **Dew on the optics anyway:** check the strap is touching the dew shield or lens cell all round, that
   its channel is enabled, and the spread settings above.
-- **Box not on the page:** it may have started its hotspot (it does if home WiFi isn't found within 20 s
+- **Box not on the page:** it may have started its hotspot (it does if neither WiFi network is found within 20 s
   of power-up). Join the hotspot with the box's name. Power-cycling it near the house makes it try home WiFi again.

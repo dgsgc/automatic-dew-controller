@@ -386,7 +386,7 @@ ul.safe { margin: 6px 0 0; padding-left: 20px; color: var(--text2); } ul.safe li
     <table class="spec">
       <tr><td>Straps</td><td>One or two: 12V straps, or 5V USB straps (up to 2A each). Each has its own name, maximum and trickle.</td></tr>
       <tr><td>Power</td><td>12V from a power box port or battery. About 3A at full heat with two typical 16W straps.</td></tr>
-      <tr><td>Phone or computer</td><td>Any browser, on your home Wi-Fi or the box's own hotspot.</td></tr>
+      <tr><td>Phone or computer</td><td>Any browser, on your home Wi-Fi, a second network such as the garden's, or the box's own hotspot.</td></tr>
       <tr><td>N.I.N.A.</td><td>ASCOM Alpaca, no driver: a switch for each strap, and the weather readings.</td></tr>
       <tr><td>ASIAIR</td><td>Runs alongside on its own power port. The ASIAIR doesn't use ASCOM, so set and check the box from your phone.</td></tr>
     </table>
@@ -412,7 +412,8 @@ ul.safe { margin: 6px 0 0; padding-left: 20px; color: var(--text2); } ul.safe li
     <div class="faq">
       <details><summary>Do I need N.I.N.A.?</summary><p>No. Everything can be set and checked from the box's own page in any browser. With N.I.N.A. it also shows up as a switch and as weather readings, with no driver.</p></details>
       <details><summary>Does it work with an ASIAIR?</summary><p>Yes, alongside it, on its own power port. The ASIAIR doesn't use ASCOM, so you set and check the box from your phone.</p></details>
-      <details><summary>Do I need home Wi-Fi in the field?</summary><p>No. Away from home the box makes its own hotspot: join it on your phone and open its page.</p></details>
+      <details><summary>Do I need home Wi-Fi in the field?</summary><p>No. Away from home the box makes its own hotspot: join it on your phone and open its page. It can also join a second network, such as a garden or observatory Wi-Fi.</p></details>
+      <details><summary>Can I watch several boxes together?</summary><p>Yes, with the free <a href="https://astroimagingtools.com/astro-rig-monitor/">Astro Rig Monitor</a>: it finds the boxes on your network, shows each one's dew spread and strap power beside its rig, records them through the night and warns when the straps can’t keep up. Otherwise each box has its own page.</p></details>
       <details><summary>Which dew straps can I use?</summary><p>One or two: 12V straps, or 5V USB straps up to 2A each. Each strap gets its own name, maximum and trickle.</p></details>
       <details><summary>What if the sensor fails?</summary><p>The straps run at a steady fallback power (50% by default) instead of going off, so the optics stay clear.</p></details>
       <details><summary>Do I need to program anything?</summary><p>No. Plug the ESP32 into a computer and install the firmware from the build guide in Chrome or Edge, then finish setting it up on your phone.</p></details>
