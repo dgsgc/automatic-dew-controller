@@ -70,7 +70,7 @@
 #define LINK_KEY ""
 #endif
 
-#define FW_VERSION "2.11.4"
+#define FW_VERSION "2.12.0"
 
 // ======================= Fixed configuration =======================
 
@@ -153,7 +153,9 @@ const int PROBE_SAMPLES = 16;
 const uint32_t PWM_CYCLE_MS = 2000;
 const int FAILS_BEFORE_FALLBACK = 3;   // bad reads in a row before fallback
 const float SMOOTHING_ALPHA = 0.3f;
-const unsigned long WIFI_TIMEOUT_MS = 20000;
+const unsigned long WIFI_TIMEOUT_MS = 20000;      // to join a network
+const unsigned long WIFI_LOST_MS = 120000;        // home WiFi gone this long: look again, then the hotspot
+const unsigned long WIFI_RETRY_MS = 180000;       // on the hotspot: look for home WiFi this often
 const unsigned long LOG_HEADER_EVERY = 60;
 // SHT31 drying: if RH sits at 98%+ for 10 min, heat the sensor for 30 s and
 // ignore it for 90 s while it cools. Readings stay at their last values.
@@ -177,8 +179,10 @@ Preferences prefs;
 
 // WiFi details and passwords, saved on the board in their own namespace.
 // Never sent back by the page or the API: only whether each one is set.
+// Two home networks (such as the house and the garden): the box joins
+// whichever it can see, the strongest if both.
 struct Net {
-  char ssid[33], pass[65], ap[65], ota[65], link[65];
+  char ssid[33], pass[65], ssid2[33], pass2[65], ap[65], ota[65], link[65];
 } net;
 
 // First-time setup. A new box runs its hotspot as a captive portal: a phone
@@ -196,6 +200,8 @@ void loadNet() {
   if (prefs.begin("net", true)) {
     strlcpy(net.ssid, prefs.getString("ssid", net.ssid).c_str(), sizeof net.ssid);
     strlcpy(net.pass, prefs.getString("pass", net.pass).c_str(), sizeof net.pass);
+    strlcpy(net.ssid2, prefs.getString("ssid2", "").c_str(), sizeof net.ssid2);
+    strlcpy(net.pass2, prefs.getString("pass2", "").c_str(), sizeof net.pass2);
     strlcpy(net.ap, prefs.getString("ap", net.ap).c_str(), sizeof net.ap);
     strlcpy(net.ota, prefs.getString("ota", net.ota).c_str(), sizeof net.ota);
     strlcpy(net.link, prefs.getString("link", net.link).c_str(), sizeof net.link);
@@ -213,6 +219,8 @@ void saveNet() {
   prefs.begin("net", false);
   prefs.putString("ssid", net.ssid);
   prefs.putString("pass", net.pass);
+  prefs.putString("ssid2", net.ssid2);
+  prefs.putString("pass2", net.pass2);
   prefs.putString("ap", net.ap);
   prefs.putString("ota", net.ota);
   prefs.putString("link", net.link);
@@ -582,6 +590,12 @@ void updateOutputs(unsigned long now) {
 
 WebServer server(80);
 enum WifiState { WIFI_CONNECTING, WIFI_STA_UP, WIFI_AP_UP } wifiState = WIFI_CONNECTING;
+int wifiTry = 1;                  // the saved network being joined or in use: 1 or 2
+bool triedOther = false;          // this round has tried both
+unsigned long wifiLostAt = 0;     // when the home WiFi dropped (0: it hasn't)
+unsigned long lastRetry = 0;      // on the hotspot: last look for home WiFi
+int retryFails = 0;               // joins from the hotspot that failed: look less often
+bool retryScan = false;           // a look is under way
 unsigned long wifiStart = 0;
 bool servicesStarted = false;
 // ASCOM Alpaca (alpaca.ino)
@@ -803,7 +817,7 @@ void linkLoop(unsigned long now) {
   // in turn until the master is heard. On home WiFi the router sets the
   // channel, and the master on the same router is already on it.
   if (role == dlink::Role::Remote && linkUp) {
-    bool hop = wifiState == WIFI_AP_UP && !masterFresh(now) && WiFi.softAPgetStationNum() == 0;
+    bool hop = wifiState == WIFI_AP_UP && !masterFresh(now) && WiFi.softAPgetStationNum() == 0 && !retryScan;
     if (hop && !searching) {
       searching = true;
       searchStart = now;
@@ -979,6 +993,8 @@ void handlePostSettings() {
 // nobody on the network can take over the box's updates or WiFi.
 String netJson() {
   String j = "{\"ssid\":\"" + jsonEsc(net.ssid) + "\",\"pass\":" + (net.pass[0] ? "true" : "false");
+  j += ",\"ssid2\":\"" + jsonEsc(net.ssid2) + "\",\"pass2\":" + (net.pass2[0] ? "true" : "false");
+  j += ",\"on\":\"" + jsonEsc(wifiState == WIFI_STA_UP ? WiFi.SSID().c_str() : "") + "\"";
   j += ",\"apdefault\":" + String(strcmp(net.ap, "adc-setup") == 0 ? "true" : "false");
   j += ",\"ota\":" + String(net.ota[0] ? "true" : "false");
   j += ",\"link\":" + String(net.link[0] ? "true" : "false") + "}";
@@ -1004,6 +1020,13 @@ void handlePostNet() {
     if (ssid.length() == 0) net.pass[0] = 0;
   }
   if (server.arg("pass").length()) strlcpy(net.pass, server.arg("pass").c_str(), sizeof net.pass);
+  if (server.hasArg("ssid2")) {
+    String ssid = server.arg("ssid2");
+    ssid.trim();
+    strlcpy(net.ssid2, ssid.c_str(), sizeof net.ssid2);
+    if (ssid.length() == 0) net.pass2[0] = 0;
+  }
+  if (server.arg("pass2").length()) strlcpy(net.pass2, server.arg("pass2").c_str(), sizeof net.pass2);
   if (ap.length()) strlcpy(net.ap, ap.c_str(), sizeof net.ap);
   if (server.arg("ota").length()) strlcpy(net.ota, server.arg("ota").c_str(), sizeof net.ota);
   if (server.arg("link").length()) strlcpy(net.link, server.arg("link").c_str(), sizeof net.link);
@@ -1174,6 +1197,7 @@ void startServices() {
   if (!net.ota[0]) {   // no update password yet: no updates over WiFi
     MDNS.begin(cfg.name);
     MDNS.addService("http", "tcp", 80);
+    MDNS.addServiceTxt("http", "tcp", "adc", FW_VERSION);   // how Astro Rig Monitor finds boxes
     alpacaBegin();
     Serial.println("# No update password set: updates over WiFi are off");
     return;
@@ -1192,30 +1216,73 @@ void startServices() {
   });
   ArduinoOTA.begin();   // also starts mDNS as <name>.local
   MDNS.addService("http", "tcp", 80);
+  MDNS.addServiceTxt("http", "tcp", "adc", FW_VERSION);   // how Astro Rig Monitor finds boxes
   alpacaBegin();
 }
 
 void startAp();
 
-void startWifi() {
-  if (!net.ssid[0]) {   // no home WiFi set yet: straight to the setup hotspot
-    WiFi.persistent(false);
-    startAp();
-    return;
+// Joining home WiFi. Up to two networks are saved (net.ssid, net.ssid2). At
+// boot the box scans and joins the strongest one it can see. If the WiFi it's
+// on drops for WIFI_LOST_MS it tries the other one, then its own hotspot.
+// On the hotspot it looks for a saved network every few minutes (when nobody
+// is using the hotspot) and goes back to it when one shows up.
+
+const char* netSsid(int n) { return n == 2 ? net.ssid2 : net.ssid; }
+const char* netPass(int n) { return n == 2 ? net.pass2 : net.pass; }
+bool haveHomeWifi() { return net.ssid[0] || net.ssid2[0]; }
+// The other saved network, or 0 if there's only one.
+int otherNet(int n) {
+  int o = n == 2 ? 1 : 2;
+  return netSsid(o)[0] ? o : 0;
+}
+
+// Of the networks in the last scan, the saved one with the best signal (0: none).
+int pickNetwork(int found) {
+  int best = 0, bestRssi = -1000;
+  for (int i = 0; i < found; i++) {
+    String ss = WiFi.SSID(i);
+    for (int k = 1; k <= 2; k++)
+      if (netSsid(k)[0] && ss == netSsid(k) && WiFi.RSSI(i) > bestRssi) { best = k; bestRssi = WiFi.RSSI(i); }
   }
+  return best;
+}
+
+void joinNetwork(int which) {
   WiFi.persistent(false);
+  if (wifiState == WIFI_AP_UP) WiFi.softAPdisconnect(true);
   WiFi.mode(WIFI_STA);
   WiFi.setHostname(cfg.name);
   WiFi.setAutoReconnect(true);
-  WiFi.begin(net.ssid, net.pass);
+  WiFi.begin(netSsid(which), netPass(which));
   WiFi.setTxPower(WIFI_TX_POWER);   // set per board above
   // No WiFi power saving: it makes replies slow and erratic and breaks
   // updates over WiFi. The box is mains powered, so it costs nothing.
   WiFi.setSleep(false);
+  wifiTry = which;
   wifiStart = millis();
+  wifiLostAt = 0;
   wifiState = WIFI_CONNECTING;
   linkBegin();
-  Serial.printf("# Joining WiFi as %s\n", cfg.name);
+  Serial.printf("# Joining WiFi %s as %s\n", netSsid(which), cfg.name);
+}
+
+void startWifi() {
+  WiFi.persistent(false);
+  if (!haveHomeWifi()) {   // no home WiFi set yet: straight to the setup hotspot
+    startAp();
+    return;
+  }
+  int first = net.ssid[0] ? 1 : 2;
+  if (net.ssid[0] && net.ssid2[0]) {   // two saved: see which is here (a few seconds, at boot only)
+    WiFi.mode(WIFI_STA);
+    int found = WiFi.scanNetworks();
+    int best = pickNetwork(found > 0 ? found : 0);
+    WiFi.scanDelete();
+    if (best) first = best;
+  }
+  triedOther = false;
+  joinNetwork(first);
 }
 
 void startAp() {
@@ -1224,6 +1291,8 @@ void startAp() {
   WiFi.softAP(apName().c_str(), net.ap);   // ADC-<box name>
   WiFi.setTxPower(WIFI_TX_POWER);
   wifiState = WIFI_AP_UP;
+  lastRetry = millis();
+  retryScan = false;
   if (!setupDone) {   // captive portal: every name looked up on the hotspot is the box
     dns.setErrorReplyCode(DNSReplyCode::NoError);
     dnsOn = dns.start(53, "*", WiFi.softAPIP());
@@ -1235,22 +1304,76 @@ void startAp() {
   startServices();
 }
 
+// On the hotspot: every few minutes, with nobody on the hotspot, scan for the
+// saved networks and join one that's in range. After failed joins (such as a
+// wrong password) look less often, so the hotspot stays up to fix it.
+void apRetry(unsigned long now) {
+  if (!setupDone || !haveHomeWifi()) return;
+  if (retryScan) {
+    int n = WiFi.scanComplete();
+    if (n == WIFI_SCAN_RUNNING) return;
+    retryScan = false;
+    lastRetry = now;
+    int best = n > 0 ? pickNetwork(n) : 0;
+    WiFi.scanDelete();
+    if (WiFi.softAPgetStationNum() == 0 && best) {
+      Serial.printf("# Home WiFi %s is back in range\n", netSsid(best));
+      triedOther = true;   // a failed join goes straight back to the hotspot
+      joinNetwork(best);
+    } else {
+      WiFi.mode(WIFI_AP);
+      linkBegin();
+    }
+    return;
+  }
+  unsigned long every = WIFI_RETRY_MS * (unsigned long)min(retryFails + 1, 10);
+  if (now - lastRetry < every || WiFi.softAPgetStationNum() > 0) return;
+  WiFi.mode(WIFI_AP_STA);   // scanning needs the station side
+  WiFi.scanDelete();
+  if (WiFi.scanNetworks(true) == WIFI_SCAN_FAILED) { lastRetry = now; WiFi.mode(WIFI_AP); linkBegin(); return; }
+  retryScan = true;
+}
+
 void wifiLoop(unsigned long now) {
-  if (wifiState != WIFI_CONNECTING) return;
+  if (wifiState == WIFI_AP_UP) { apRetry(now); return; }
+  if (wifiState == WIFI_STA_UP) {
+    if (WiFi.status() == WL_CONNECTED) { wifiLostAt = 0; return; }
+    if (!wifiLostAt) {   // WiFi rejoins by itself after a short drop
+      wifiLostAt = now ? now : 1;
+      Serial.printf("# Lost WiFi %s\n", netSsid(wifiTry));
+      return;
+    }
+    if (now - wifiLostAt < WIFI_LOST_MS) return;
+    int o = otherNet(wifiTry);   // gone for a while: try the other network, then the same one
+    triedOther = o == 0;
+    joinNetwork(o ? o : wifiTry);
+    return;
+  }
   if (WiFi.status() == WL_CONNECTED) {
     wifiState = WIFI_STA_UP;
+    retryFails = 0;
     if (setupCheck) { setupCheck = false; saveSetup(); }   // the WiFi from setup works
-    Serial.printf("# WiFi connected: http://%s.local or http://%s\n", cfg.name,
+    Serial.printf("# WiFi %s connected: http://%s.local or http://%s\n", netSsid(wifiTry), cfg.name,
                   WiFi.localIP().toString().c_str());
     startServices();
   } else if (now - wifiStart > WIFI_TIMEOUT_MS) {
+    Serial.printf("# Couldn't join %s\n", netSsid(wifiTry));
     if (setupCheck) {   // the WiFi from setup didn't work: setup again, saying so
-      Serial.printf("# Couldn't join %s: setup page back on\n", net.ssid);
+      Serial.println("# Setup page back on");
       setupCheck = false;
       setupDone = false;
       joinFailed = true;
       saveSetup();
+      startAp();
+      return;
     }
+    int o = otherNet(wifiTry);
+    if (o && !triedOther) {
+      triedOther = true;
+      joinNetwork(o);
+      return;
+    }
+    if (servicesStarted) retryFails++;   // not the first try since boot
     startAp();
   }
 }

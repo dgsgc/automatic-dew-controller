@@ -60,6 +60,15 @@ core at 80 MHz is too slow for the WiFi password handshake (it timed out every t
 
 - The box joins the saved home WiFi. If there's none, or it isn't found within 20 s, it starts its own
   hotspot, **ADC-** and the box name (just the name if it already starts with "adc"; page at http://192.168.4.1), password `adc-setup` until changed.
+- **Two networks (2.12.0):** a second WiFi can be saved (such as a garden or observatory network). With two
+  saved, the box scans at boot and joins the stronger one it can see; if that fails it tries the other.
+  **Find networks** on the page fills a pick list for either name.
+- **WiFi lost (2.12.0):** after a short drop the WiFi rejoins by itself. If it's gone for 2 minutes the box
+  tries the other saved network, then the same one, then starts its hotspot.
+- **Back from the hotspot (2.12.0):** on the hotspot, every 3 minutes and only while nobody is joined to it,
+  the box scans for its saved networks and rejoins one that's in range. After a failed join (such as a wrong
+  password) it looks less often (up to every 30 minutes), so the hotspot stays up to fix it. Before 2.12.0 a
+  box on its hotspot stayed there until restarted.
 - **First-time setup:** until setup is done, the hotspot is a captive portal. A DNS server answers every
   name with 192.168.4.1 and unknown addresses (the phones' "am I online?" checks) redirect there, so joining
   the hotspot on a phone opens the setup page. It asks for the box name, home WiFi (from a scan), a hotspot
@@ -76,7 +85,14 @@ tools/ota_upload.sh adc-rc6.local                 # an original ESP32 box
 BOARD=c3 tools/ota_upload.sh 192.168.4.1          # a C3 box, from its hotspot
 ```
 
-`ota_upload.sh` reads the update password from `firmware/adc/secrets.h`.
+`ota_upload.sh` reads the update password from `firmware/adc/secrets.h`. For a box set up with its own
+update password, put `ASK=1` in front and type it.
+
+## Finding boxes
+
+Each box (2.12.0) adds `adc=<firmware>` to its mDNS `_http._tcp` entry, so a monitor can find boxes on the
+network without a fixed list. To watch several boxes together, with logging and warnings, Astro Rig Monitor
+is the recommended tool: it reads each box's `/api/status`. Otherwise each box has its own page.
 
 ## HTTP API
 
@@ -85,7 +101,7 @@ BOARD=c3 tools/ota_upload.sh 192.168.4.1          # a C3 box, from its hotspot
 | `GET /api/status` | Readings and each channel's power and mode (JSON). Read-only: fine for logging every 30 s or so |
 | `GET`, `POST /api/settings` | Box and strap settings (form fields as on the page) |
 | `POST /api/override` | `ch`, `pct` (−1 for auto) |
-| `GET`, `POST /api/net` | Network settings; passwords only as "set or not" |
+| `GET`, `POST /api/net` | Network settings (`ssid`, `pass`, `ssid2`, `pass2`, `ap`, `ota`, `link`, `cur`); passwords only as "set or not"; `on` is the network in use |
 | `GET`, `POST /api/setup`, `GET /api/scan`, `POST /api/rerun` | The setup page |
 | `POST /api/restart`, `GET /api/i2c` | Restart; list I2C addresses that answer |
 
@@ -142,6 +158,8 @@ or the images.
 
 ## Roadmap
 
-- Outdoor tests to settle the air temperature correction for a sensor beside the box.
+- Outdoor tests to settle the air temperature correction for a sensor beside the box (first night 11–12 Dec
+  2026: both boxes kept their scopes dry down to −0.8 °C with the dew point 1.7 °C below the air; the
+  boxes disagreed by about 1.5–2 °C on air temperature but agreed on dew point within 0.5 °C).
 - The custom PCB ([hardware/adc-board/](../hardware/adc-board/README.md)).
 - Possibly: a low-voltage cut-off for battery use.

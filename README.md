@@ -21,7 +21,9 @@ doing one job.
 - **One or two straps,** 12V or USB (5V), each with its own maximum power. A primary mirror can be capped
   low to avoid tube currents while a secondary or objective gets full power.
 - **A phone page, no app:** readings, each strap's power, a quick manual override, every setting, and a red
-  night mode. On your home WiFi, or on the box's own hotspot in the field.
+  night mode. On your home WiFi (two can be saved, such as house and garden), or on the box's own hotspot
+  in the field, and back on the WiFi by itself when it's in range again. To watch several boxes
+  together, with logging and warnings, Astro Rig Monitor is recommended.
 - **N.I.N.A. and other ASCOM software** find it on the network with no driver (ASCOM Alpaca): a Switch for
   each strap and an ObservingConditions device for temperature, humidity and dew point.
 - **Safe when things go wrong:** straps stay off until the first good reading; if the sensor fails they run

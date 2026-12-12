@@ -48,8 +48,15 @@ summary{cursor:pointer;font-weight:600}
 <details class="card" id="setd"><summary>Settings</summary><form id="f"></form></details>
 <details class="card" id="netd"><summary>Network and passwords</summary><form id="nf">
  <h3>Home WiFi</h3>
- <label>Name <input type="text" name="ssid" id="ssid" autocomplete="off"></label>
+ <label>Name <input type="text" name="ssid" id="ssid" list="nets" autocomplete="off"></label>
  <label>Password <input type="password" name="pass" id="npass" autocomplete="new-password"></label>
+ <h3>Second WiFi <span class="mut">(optional)</span></h3>
+ <p class="mut">Such as a garden or observatory network. The box joins whichever it can see, and the stronger if both.</p>
+ <label>Name <input type="text" name="ssid2" id="ssid2" list="nets" autocomplete="off"></label>
+ <label>Password <input type="password" name="pass2" id="npass2" autocomplete="new-password"></label>
+ <p class="row"><button type="button" id="scan">Find networks</button><span class="mut" id="scant">Then tap a name box to pick one.</span></p>
+ <datalist id="nets"></datalist>
+ <p class="mut" id="won"></p>
  <h3>The box's own WiFi <span id="hsn" class="mut"></span></h3>
  <p class="mut">It starts when your home WiFi isn't found, such as in the field.</p>
  <label>Password <input type="password" name="ap" id="nap" autocomplete="new-password"></label>
@@ -137,16 +144,30 @@ function showShare(){$('linkf').style.display=$('linkt').style.display=SHARE?'':
 async function loadNet(){
  NET=await (await fetch('/api/net')).json();
  $('ssid').value=NET.ssid;$('npass').placeholder=NET.pass?'saved':'none';
+ $('ssid2').value=NET.ssid2||'';$('npass2').placeholder=NET.pass2?'saved':'none';
+ $('won').textContent=NET.on?'Now on '+NET.on+'.':'';
  $('nap').placeholder=NET.apdefault?'adc-setup: set your own':'saved';$('nota').placeholder=NET.ota?'saved':'not set: updates off';
  $('curl').style.display=$('rerunc').style.display=NET.ota?'':'none';
  const w=[];
- if(!NET.ssid)w.push('No home WiFi is set: the box is on its own hotspot. Set your WiFi under Network and passwords, then restart.');
+ if(!NET.ssid&&!NET.ssid2)w.push('No home WiFi is set: the box is on its own hotspot. Set your WiFi under Network and passwords, then restart.');
  if(!NET.ota)w.push('No update password: firmware updates over WiFi are off until you set one under Network and passwords.');
  if(NET.apdefault)w.push('The hotspot still has the default password (adc-setup): set your own under Network and passwords.');
  const k=$('setup');k.textContent='';w.forEach(t=>{const d=document.createElement('div');d.textContent=t;d.style.margin='4px 0';k.appendChild(d)});
  k.style.display=w.length?'':'none';
 }
-$('nshow').onchange=e=>$('nf').querySelectorAll('input[name=pass],input[name=ap],input[name=ota],input[name=link],input[name=cur]').forEach(i=>i.type=e.target.checked?'text':'password');
+$('nshow').onchange=e=>$('nf').querySelectorAll('input[name=pass],input[name=pass2],input[name=ap],input[name=ota],input[name=link],input[name=cur]').forEach(i=>i.type=e.target.checked?'text':'password');
+$('scan').onclick=async()=>{
+ const t=$('scant');t.textContent='Looking…';let again=1;
+ for(let i=0;i<20;i++){
+  let r;try{r=await (await fetch('/api/scan'+(again?'?again=1':''))).json();}catch(e){break;}
+  again=0;
+  if(!r.busy){
+   $('nets').innerHTML=r.nets.map(n=>'<option value="'+n.s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')+'">'+n.r+' dBm</option>').join('');
+   t.textContent=r.nets.length?r.nets.length+' found: tap a name box to pick one.':'None found.';return;}
+  await new Promise(z=>setTimeout(z,1000));
+ }
+ t.textContent='No answer: try again.';
+};
 $('rerun').onclick=async()=>{
  if(!confirm('Go back to the setup page? Your settings stay until you save it.'))return;
  const r=await post('/api/rerun',{cur:$('nf').elements.cur.value});
@@ -154,11 +175,11 @@ $('rerun').onclick=async()=>{
 };
 $('nf').onsubmit=async e=>{
  e.preventDefault();const d={};
- new FormData($('nf')).forEach((v,k)=>{if(v!==''||k==='ssid')d[k]=v;});
+ new FormData($('nf')).forEach((v,k)=>{if(v!==''||k==='ssid'||k==='ssid2')d[k]=v;});
  const r=await post('/api/net',d);
  $('nsaved').textContent=r.ok?'Saved: restart the box to use them':await r.text();
  $('nsaved').classList.toggle('bad',!r.ok);
- if(r.ok){$('nf').querySelectorAll('input[name=pass],input[name=ap],input[name=ota],input[name=link],input[name=cur]').forEach(i=>i.value='');loadNet();}
+ if(r.ok){$('nf').querySelectorAll('input[name=pass],input[name=pass2],input[name=ap],input[name=ota],input[name=link],input[name=cur]').forEach(i=>i.value='');loadNet();}
 };
 async function loadSettings(){
  const s=await (await fetch('/api/settings')).json();

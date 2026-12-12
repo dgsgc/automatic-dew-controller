@@ -6,6 +6,7 @@
 #   BOARD=s3 tools/ota_upload.sh   for a box built on an ESP32-S3 board
 #   BOARD=s2                       for an ESP32-S2 board
 #   BOARD=pcb tools/ota_upload.sh  for the ADC PCB (ESP32-C3-WROOM-02)
+#   ASK=1 tools/ota_upload.sh ...  type the update password (a box set up with its own)
 #   CHANNELS=1 tools/ota_upload.sh adc-102ed.local
 #                                  strap channels built in, 1 to 3 (default 2)
 # Reads OTA_PASSWORD from firmware/adc/secrets.h (gitignored).
@@ -37,10 +38,21 @@ EXTRA=()
 "$CLI" compile --fqbn "$FQBN" --output-dir "$BUILD" ${EXTRA[@]+"${EXTRA[@]}"} firmware/adc
 # A weak WiFi link can drop the password exchange or the upload, and a failed
 # attempt leaves the box running its old firmware, so just try again.
+# A wrong password fails the same way every time, so stop and say so.
+# ASK=1 asks for the update password instead (a box set up with its own one).
+if [ -n "${ASK:-}" ]; then read -r -s -p "Update password for $HOST: " PASS; echo; fi
+LOG="$BUILD/espota.log"
 for try in 1 2 3 4; do
-  if python3 "$ESPOTA" -i "$HOST" -a "$PASS" -f "$BUILD/adc.ino.bin"; then
+  if python3 "$ESPOTA" -i "$HOST" -a "$PASS" -f "$BUILD/adc.ino.bin" 2>&1 | tee "$LOG"; [ "${PIPESTATUS[0]}" -eq 0 ]; then
     echo "Uploaded on attempt $try. The box restarts on the new firmware."
     exit 0
+  fi
+  # A busy box can fail the password exchange once; twice means the wrong password.
+  if grep -q "Authentication Failed" "$LOG"; then AUTHFAIL=$((${AUTHFAIL:-0} + 1)); fi
+  if [ "${AUTHFAIL:-0}" -ge 2 ]; then
+    if [ -n "${ASK:-}" ]; then echo "The box refused that update password: check it and run again."
+    else echo "The box refused the update password. It was set up with a different one: run again with ASK=1 in front to type it."; fi
+    exit 1
   fi
   echo "Attempt $try failed, retrying..."
   sleep 5
