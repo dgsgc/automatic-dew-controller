@@ -294,11 +294,11 @@ footer{margin-top:64px}@media(max-width:640px){footer{margin-top:48px}}
   <p class="small mut" style="margin:0 0 8px">What to buy, what also works, and what to avoid.</p>
   <div class="scroll"><table class="stack"><thead><tr><th>Part</th><th>Buy</th><th>Also works</th><th>Avoid</th></tr></thead><tbody>
    <tr><td>ESP32 board</td><td>A board with one of the chips in Your build (an original ESP32 DevKit is the best choice), headers already soldered, 4 MB of flash or more.</td><td>A small board (C3 or S3 Super Mini) where space is tight. The C3 Super Mini's antenna is weak (about −80 dBm from the house on the test rig).</td><td>Seeed XIAO boards, ESP32-H2, ESP32-CAM, ESP32-C2, C5 or P4, ESP8266 and Arduino boards (the “My board isn't listed” note in Your build says why).</td></tr>
-   <tr><td>Humidity sensor</td><td>SHT31-D breakout, 3.3V I2C. Its built-in heater lets the box dry it after a soaking.</td><td>SHT30 or SHT35 boards (same chip family), or a BME280.</td><td>A BMP280: it looks like a BME280 but has no humidity sensor. Never clean a sensor with IPA. Salt-test it before fitting (step 5).</td></tr>
+   <tr><td>Humidity sensor</td><td>SHT31-D breakout, 3.3V I2C. Its built-in heater lets the box dry it after a soaking.</td><td>SHT30 or SHT35 boards (same chip family), or a BME280.</td><td>A BMP280: it looks like a BME280 but has no humidity sensor. Never clean a sensor with IPA. Salt-test it before fitting (step 6).</td></tr>
    <tr><td>MOSFET module</td><td>LR7843 optocoupled module, one per strap. Usually sold in fours.</td><td>Other optocoupled modules with a logic-level MOSFET (AOD4184 or D4184) that accept a 3.3V input.</td><td>IRF520 modules: they need about 10V to switch fully, so a 3.3V pin leaves them half on and hot.</td></tr>
    <tr><td>5V buck</td><td>Fixed-output "12V/24V to 5V 5A" module with screw terminals.</td><td>A Mini-360 set to 5.0V, only for a box with 12V straps (the ESP32 draws about 0.25A).</td><td>Connecting anything before checking it gives 5.0–5.2V.</td></tr>
    <tr><td>Straps</td><td>12V straps of a known wattage (amps = watts ÷ 12), or 5V USB straps up to 2A each, powered from the box.</td><td>Any 12V strap with a bare lead or an RCA or 2.1 mm plug, with a matching socket on the box.</td><td>USB straps on a mini PC, ASIAIR or hub port: they give 0.5–0.9A, so a 2A strap barely warms.</td></tr>
-   <tr><td>12V supply</td><td>A fused power box port or battery that gives the current in step 4.</td><td>An unfused supply with a 5A inline fuse.</td><td>Thin power leads: use 20 AWG for power and straps.</td></tr>
+   <tr><td>12V supply</td><td>A fused power box port or battery that gives the current in step 2.</td><td>An unfused supply with a 5A inline fuse.</td><td>Thin power leads: use 20 AWG for power and straps.</td></tr>
    <tr><td>Case</td><td>A case: print one of ours (<a href="#case">step 5</a>) in PETG, or use a small plastic project box. Sensor outside it, in a hood open at the bottom.</td><td>Any box with room for the Wagos and a gland per strap lead.</td><td>PLA: it softens on a black tube in the sun.</td></tr>
   </tbody></table></div>
  </dialog>
@@ -376,7 +376,7 @@ footer{margin-top:64px}@media(max-width:640px){footer{margin-top:48px}}
   </div>
   <p class="mut">The box needs a case: it spends all night on the scope in dew, so bare boards would short or corrode, and the sensor needs its hood. Print one of ours, or make your own. Whatever you use, these matter:</p>
   <ul class="tips mut">
-   <li><b>Sensor outside the box.</b> The ESP32 and the buck warm the air inside, so mount the sensor outside, ideally a few cm away. If it still reads warm, use <b>Air temp correction</b> in Settings. (A sensor hood against the ESP32's wall read about 4–5 °C high on an RC6.)</li>
+   <li><b>Sensor outside the box.</b> The ESP32 and the buck warm the air inside, so mount the sensor outside, ideally a few cm away. If it still reads warm, use <b>Air temp correction</b> in Settings. (A sensor hood against the ESP32's wall read 2–5 °C high on an RC6, more in still air.)</li>
    <li><b>Cables out of the side that faces down</b> while imaging, with a small drain hole there, so dew runs out rather than in.</li>
    <li><b>Plastic, not metal</b>, so the WiFi gets out. Keep the ESP32's antenna end clear of the buck and the wiring.</li>
    <li><b>A way to reach the ESP32's USB port</b>, for the first install and for recovery.</li>
