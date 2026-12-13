@@ -53,6 +53,8 @@ h3{font-size:18px;margin:22px 0 6px}
 p{margin:0 0 14px}
 .lead{font-size:clamp(18px,2vw,20px);color:var(--text-2)}
 .mut{color:var(--text-2)}.small{font-size:14px;color:var(--text-2)}
+.casefig+.cfiles{margin-top:18px}
+.casefig{margin:18px 0 0}.casemini{position:relative;aspect-ratio:16/10;background:radial-gradient(ellipse at 50% 40%,#161b22,#0b0d11);border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden}.casemini img{display:block;width:100%;height:100%;object-fit:cover}.casemini canvas{display:block;width:100%;height:100%;cursor:grab}.casemini canvas:active{cursor:grabbing}.casemini.loading::after{content:"Loading the 3D model…";position:absolute;left:14px;bottom:12px;font-size:13px;color:var(--text-2)}.casefig figcaption{margin-top:8px}
 .cfiles{margin:14px 0 16px}.cfrow{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:4px 18px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.cfrow:first-of-type{border-top:0}.cfrow b{display:block}.cflinks{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.cflinks .small{font-weight:700;letter-spacing:.06em;font-size:12.5px}.cfsep{color:var(--line)}.cfnotes{margin:10px 0 0}.cfnotes b{color:var(--text)}@media(max-width:640px){.cfrow{grid-template-columns:minmax(0,1fr)}.cfsep{display:none}}
 .label{font-size:12.5px;font-weight:700;letter-spacing:.06em;color:var(--text-2)}
 nav.toc{position:sticky;top:0;z-index:6;background:rgba(15,18,22,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
@@ -357,16 +359,11 @@ footer{margin-top:64px}@media(max-width:640px){footer{margin-top:48px}}
 
  <section class="step" id="case" aria-labelledby="caseh">
   <div class="stephead"><span class="stepno">5</span><h2 id="caseh">Case</h2></div>
-  <p class="mut">The box needs a case: it spends all night on the scope in dew, so bare boards would short or corrode, and the sensor needs its hood. Print one of ours below, or make your own. Whatever you use, these matter:</p>
-  <ul class="tips mut">
-   <li><b>Sensor outside the box.</b> The ESP32 and the buck warm the air inside, so mount the sensor outside, ideally a few cm away. If it still reads warm, use <b>Air temp correction</b> in Settings. (A sensor hood against the ESP32's wall read about 4–5 °C high on an RC6.)</li>
-   <li><b>Cables out of the side that faces down</b> while imaging, with a small drain hole there, so dew runs out rather than in.</li>
-   <li><b>Plastic, not metal</b>, so the WiFi gets out. Keep the ESP32's antenna end clear of the buck and the wiring.</li>
-   <li><b>A way to reach the ESP32's USB port</b>, for the first install and for recovery.</li>
-   <li><b>PETG or ASA</b> rather than PLA if the box might sit in the sun.</li>
-   <li><b>Something to mount it with</b>, such as a finder foot, a Vixen-style rail or a strap.</li>
-  </ul>
-  <p class="mut" style="margin-top:12px">Our cases: one for one strap and one for two, each one flat layer about 33 mm tall, with a finder shoe mount that screws underneath. Print one as it is, or use it as a starting point for your own. To see both with their parts in place, turn them around in the <a href="case/">3D case mockup</a>.</p>
+  <p class="mut">Our cases are a starting point for yours: one for one strap and one for two, ready to print as they are or to change for your parts and your scope.</p>
+  <figure class="casefig">
+   <div class="casemini"><img src="case/still.jpg" width="1200" height="900" alt="The one-strap case seen from above, see-through, with the ESP32, MOSFET module, buck, Wagos and jacks inside"></div>
+   <figcaption class="small">The one-strap case, with its parts. Drag to turn it. <a href="case/">Open the full 3D mockup</a> for both cases, the lid and each part's name.</figcaption>
+  </figure>
   <div class="card cfiles" id="case-files">
    <h3>Case files</h3>
    <div class="cfrow"><div><b>One strap</b><span class="small">79 × 77.3 × 32.8 mm box, 105 mm across the sensor hood</span></div><div class="cflinks"><span class="small">STL</span> <a href="https://github.com/dgsgc/automatic-dew-controller/raw/main/enclosure/out/single/single_base.stl">Base</a> · <a href="https://github.com/dgsgc/automatic-dew-controller/raw/main/enclosure/out/single/single_lid.stl">Lid</a> · <a href="https://github.com/dgsgc/automatic-dew-controller/raw/main/enclosure/out/single/single_shoe_mount.stl">Shoe mount</a> <span class="cfsep" aria-hidden="true">|</span> <a href="https://github.com/dgsgc/automatic-dew-controller/tree/main/enclosure/out/single">STEP files</a></div></div>
@@ -375,6 +372,15 @@ footer{margin-top:64px}@media(max-width:640px){footer{margin-top:48px}}
    <p class="small cfnotes"><b>Before you print, check two things.</b> Your 5V buck: the case fits the one in the parts list, which is 63 mm long, and a longer one won't fit. Your finder shoe: the foot on the shoe mount slides into a finder shoe, but shoes vary in size. Ours is 32 mm wide and 42 mm long. If it doesn't fit yours, ask on <a href="https://github.com/dgsgc/automatic-dew-controller/issues">GitHub</a> and we'll make one that does.</p>
    <p class="small cfnotes">We haven't printed these cases yet. If something doesn't fit, please tell us on <a href="https://github.com/dgsgc/automatic-dew-controller/issues">GitHub</a>.</p>
   </div>
+  <p class="mut">The box needs a case: it spends all night on the scope in dew, so bare boards would short or corrode, and the sensor needs its hood. Print one of ours, or make your own. Whatever you use, these matter:</p>
+  <ul class="tips mut">
+   <li><b>Sensor outside the box.</b> The ESP32 and the buck warm the air inside, so mount the sensor outside, ideally a few cm away. If it still reads warm, use <b>Air temp correction</b> in Settings. (A sensor hood against the ESP32's wall read about 4–5 °C high on an RC6.)</li>
+   <li><b>Cables out of the side that faces down</b> while imaging, with a small drain hole there, so dew runs out rather than in.</li>
+   <li><b>Plastic, not metal</b>, so the WiFi gets out. Keep the ESP32's antenna end clear of the buck and the wiring.</li>
+   <li><b>A way to reach the ESP32's USB port</b>, for the first install and for recovery.</li>
+   <li><b>PETG or ASA</b> rather than PLA if the box might sit in the sun.</li>
+   <li><b>Something to mount it with</b>, such as a finder foot, a Vixen-style rail or a strap.</li>
+  </ul>
   <p class="mut">Inside these cases the wiring is shorter than on the wiring sheet, so two small Wagos are enough: see <a href="https://github.com/dgsgc/automatic-dew-controller/blob/main/enclosure/README.md#wiring-in-the-case">Wiring in the case</a>.</p>
  </section>
 
@@ -883,5 +889,6 @@ fetch('img/wiring.json').then(r=>r.ok?r.json():null).then(j=>{wiring=j;partsList
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
 })();
 </script>
+<script src="case/mini.js" defer></script>
 </body>
 </html>

@@ -3,6 +3,8 @@
     ~/.venvs/cad/bin/python enclosure/make_case.py                 # first, if the cases changed
     ~/.venvs/cad/bin/python enclosure/mockup/build_site_page.py    # then tools/publish_site.sh
 
+It also writes docs/guide/case/mini.js (from mini.tpl.js, with the part builders from viewer.tpl.html)
+and models-single.js, for the small viewer on the home page and in the build guide's Case step.
 It writes docs/guide/case/models.js (the case shells and each case's layout.json, the same data
 build_mockup.py puts in its standalone page) and swaps the viewer script from viewer.tpl.html into
 docs/guide/case/index.html, between the <!-- viewer:start --> and <!-- viewer:end --> marks.
@@ -52,6 +54,19 @@ def main():
     assert n == 1, "docs/guide/case/index.html has no viewer marks"
     (PAGE / "index.html").write_text(page)
     print("wrote", PAGE / "index.html", "and models.js", f"({(PAGE / 'models.js').stat().st_size // 1024} KB)")
+
+    # The small viewer on the home page and in the build guide: one-strap case, no lid, no options.
+    one = {"stl": {k: stl[k] for k in ("single_base", "single_mount")}, "layout": {"single": lay["single"]}}
+    (PAGE / "models-single.js").write_text(
+        "// The one-strap case for the small 3D viewer, made by enclosure/mockup/build_site_page.py: don't edit by hand.\n"
+        "window.CASE_ONE=" + json.dumps(one, separators=(",", ":")) + ";\n")
+    parts = re.search(r"(// ---------- materials ----------.*?)\nconst out=", js, re.S).group(1)
+    parts = parts.replace("const LAY=window.CASE_LAYOUT;\n", "")
+    assert "LAY=" not in parts, "viewer.tpl.html changed: the parts code sets LAY"
+    mini = (HERE / "mini.tpl.js").read_text()
+    assert "/*PARTS*/" in mini
+    (PAGE / "mini.js").write_text(mini.replace("/*PARTS*/", parts))
+    print("wrote mini.js and models-single.js", f"({(PAGE / 'models-single.js').stat().st_size // 1024} KB)")
 
 
 if __name__ == "__main__":
