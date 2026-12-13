@@ -1,8 +1,4 @@
-"""Render preview PNGs of the enclosure STLs (run make_enclosure.py first).
-
-    ~/.venvs/cad/bin/python enclosure/render_preview.py
-"""
-from pathlib import Path
+"""Drawing helpers for make_case.py's preview PNGs (matplotlib, no extra viewer needed)."""
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
@@ -10,10 +6,9 @@ import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 from stl import mesh
 
-OUT = Path(__file__).parent / "out"
 LIGHT = np.array([0.4, -0.5, 0.8]) / np.linalg.norm([0.4, -0.5, 0.8])
 COLOURS = {"ESP32": "#2b6cb0", "plugs": "#222222", "buck": "#3a7bd5", "M1": "#2f855a",
-           "M2": "#2f855a", "wago": "#ed8936", "glands": "#555555"}
+           "M2": "#2f855a", "wago": "#ed8936", "jacks": "#555555"}
 
 
 def subdivide(tris, max_edge=4.0):
@@ -43,33 +38,3 @@ def add(ax, path, colour, alpha=1.0):
     fc = np.clip(base[None, :] * shade[:, None], 0, 1)
     pc = Poly3DCollection(tris, facecolors=np.c_[fc, np.full(len(fc), alpha)], linewidths=0)
     ax.add_collection3d(pc)
-
-
-def view(name, elev, azim, parts, title):
-    fig = plt.figure(figsize=(11, 9), dpi=120)
-    ax = fig.add_subplot(projection="3d", computed_zorder=False)
-    for path, colour, alpha in parts:
-        add(ax, path, colour, alpha)
-    ax.set_xlim(0, 150); ax.set_ylim(-25, 125); ax.set_zlim(-55, 95)
-    ax.set_box_aspect((1, 1, 1))
-    ax.view_init(elev=elev, azim=azim)
-    ax.set_axis_off()
-    ax.set_title(title)
-    fig.savefig(OUT / name, bbox_inches="tight")
-    plt.close(fig)
-
-
-if __name__ == "__main__":
-    shell = OUT / "adc_box_base.stl"
-    dummies = [(p, COLOURS[p.stem.removeprefix("_dummy_")], 1.0) for p in sorted(OUT.glob("_dummy_*.stl"))]
-    view("preview_base.png", 35, -60, [(shell, "#c8ccd2", 1.0)],
-         "Base: rear wall (glands, DC jack) on the left, sensor hood on the right side")
-    view("preview_fit.png", 60, -70, [(shell, "#c8ccd2", 0.35)] + dummies,
-         "Fit check: ESP32 (blue, raised), buck, MOSFET modules (green), Wagos (orange)")
-    view("preview_rear.png", 15, -150, [(shell, "#c8ccd2", 1.0)],
-         "Rear wall: CH1 gland, DC jack, CH2 gland, drain hole")
-    view("preview_hood.png", 25, 60, [(shell, "#c8ccd2", 1.0)],
-         "Sensor hood on the side wall, open towards the rear (down while imaging)")
-    view("preview_lid.png", 30, -60, [(OUT / "adc_box_lid.stl", "#c8ccd2", 1.0)],
-         "Lid, as printed (top face down)")
-    print("wrote previews to", OUT)
