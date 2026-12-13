@@ -231,7 +231,7 @@ footer{margin-top:64px}@media(max-width:640px){footer{margin-top:48px}}
 <nav class="toc" id="toc" aria-label="Sections">
  <button type="button" class="tocbtn" aria-expanded="false" aria-controls="toclist"><span class="label">Sections</span><b id="tocnow">1. Your build</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
  <div class="toclist" id="toclist">
-  <p class="label">Build</p><a href="#yours">1. Your build</a><a href="#bom">2. Parts</a><a href="#install">3. Firmware</a><a href="#wire">4. Wiring</a><a href="#salt">5. Pre-flight checks</a><a href="#setup">6. Setup</a>
+  <p class="label">Build</p><a href="#yours">1. Your build</a><a href="#bom">2. Parts</a><a href="#install">3. Firmware</a><a href="#wire">4. Wiring</a><a href="#case">5. Case</a><a href="#salt">6. Pre-flight checks</a><a href="#setup">7. Setup</a>
   <p class="label">Reference</p><a href="#trouble">Troubleshooting</a>
  </div>
 </nav>
@@ -353,7 +353,10 @@ footer{margin-top:64px}@media(max-width:640px){footer{margin-top:48px}}
     <p style="margin-top:16px"><a class="ibtn" id="wirego" href="wiring/" style="text-decoration:none;display:inline-flex;align-items:center">Open the wiring page</a></p>
    </div>
   </div>
-  <h3 id="case" style="margin-top:34px">A case (optional)</h3>
+ </section>
+
+ <section class="step" id="case" aria-labelledby="caseh">
+  <div class="stephead"><span class="stepno">5</span><h2 id="caseh">Case (optional)</h2></div>
   <p class="mut">Most builders make their own case, sized for their parts and their scope. Whatever you make, these matter:</p>
   <ul class="tips mut">
    <li><b>Sensor outside the box.</b> The ESP32 and the buck warm the air inside, so mount the sensor outside, ideally a few cm away. If it still reads warm, use <b>Air temp correction</b> in Settings. (A sensor hood against the ESP32's wall read about 4–5 °C high on an RC6.)</li>
@@ -375,7 +378,7 @@ footer{margin-top:64px}@media(max-width:640px){footer{margin-top:48px}}
  </section>
 
  <section class="step" id="salt" aria-labelledby="salth">
-  <div class="stephead"><span class="stepno">5</span><h2 id="salth">Pre-flight checks</h2></div>
+  <div class="stephead"><span class="stepno">6</span><h2 id="salth">Pre-flight checks</h2></div>
   <p class="forline"><span class="fortag">Your build</span><b class="forwhat"></b><a href="#yours">Change</a></p>
   <p class="mut">Before its first night out: bring the box up in stages, then check the sensor reads true.</p>
   <div class="pfgrid">
@@ -408,7 +411,7 @@ footer{margin-top:64px}@media(max-width:640px){footer{margin-top:48px}}
 
 
 <section id="setup" class="step"><div class="wrap">
- <div class="stephead"><span class="stepno">6</span><h2 id="setuph">Setup and settings</h2></div>
+ <div class="stephead"><span class="stepno">7</span><h2 id="setuph">Setup and settings</h2></div>
   <p class="forline"><span class="fortag">Your build</span><b class="forwhat"></b><a href="#yours">Change</a></p>
   <p class="mut">A new box sets itself up from your phone, then you fine-tune each strap from its own web page. The starting points for your straps are highlighted below.</p>
  <p><b>First time:</b> a new box runs its own hotspot, <b>ADC-</b> and the box name (such as <b>ADC-newt</b>; a name starting with adc, like adc-rc6, is used as it is), password <b>adc-setup</b>. Join it on your phone and the setup page opens by itself (or go to <code>http://192.168.4.1</code>). It asks for the box name, your home Wi-Fi, your own hotspot and update passwords, and what each strap is on, then, when you tap <b>Restart the box</b>, joins your Wi-Fi.</p>
@@ -827,7 +830,7 @@ $('apply').addEventListener('click',async()=>{
  if(!ok){try{reader.releaseLock();await port.close();}catch(e){}}
  // Keep listening on the same open port: reopening it would restart an original ESP32 mid-setup.
  else{const k=buf.indexOf(ok);watchBox(port,reader,buf.slice(k+ok.length));}
- if(!ok){fail(out,'The box didn\'t answer. Check the firmware is installed (step 2), tap its reset button, and try again.');return;}
+ if(!ok){fail(out,'The box didn\'t answer. Check the firmware is installed (step 3), tap its reset button, and try again.');return;}
  let j=null;try{j=JSON.parse(ok);}catch(e){}
  note(out,'ok');
  out.textContent='Saved on '+(j&&j.name?j.name:'the box')+': '+[0,1].slice(0,+st.n).map(i=>USES[qa.u[i]][1]+' max '+USES[qa.u[i]][2]+'%').join(', ')+'. It restarts with these settings.';
