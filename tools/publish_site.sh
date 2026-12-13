@@ -12,6 +12,6 @@ DEST="$SITE/automatic-dew-controller"
 if grep -rqaF -- "$HOME" docs/home docs/guide/index.html docs/guide/wiring docs/guide/img docs/guide/firmware; then echo "A home folder path is in the pages: not copied"; exit 1; fi
 mkdir -p "$DEST/build"
 rsync -a --delete --exclude '.DS_Store' --exclude 'build/' docs/home/ "$DEST/"
-rsync -a --delete --exclude '.DS_Store' docs/guide/index.html docs/guide/wiring docs/guide/img docs/guide/firmware "$DEST/build/"
+rsync -a --delete --exclude '.DS_Store' docs/guide/index.html docs/guide/wiring docs/guide/img docs/guide/firmware docs/guide/case "$DEST/build/"
 
 echo "Copied to $DEST and $DEST/build"
