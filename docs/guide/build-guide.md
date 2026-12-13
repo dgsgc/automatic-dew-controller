@@ -297,8 +297,10 @@ The defaults, all changeable: off at 7 °C spread, full at 2 °C, fallback 50% i
 - **Box on the tube or top rail**, near the straps, with short strap leads.
 - Holes, glands and any drain hole on the side that faces **down while imaging**.
 - **Conformal-coat** the ESP32 and the buck if you can: the box spends all night in 90%+ humidity.
-- A printable two-channel case is in `enclosure/` (outside 155 × 85 × 45 mm): glands and DC jack on the
-  rear wall, a sensor hood on the side, M3 screws for the lid.
+- **The box needs a case.** It spends all night outdoors in dew, so bare boards would short or corrode,
+  and the sensor needs its hood. `enclosure/` has printable cases for one strap and for two (PETG, about
+  33 mm tall, sensor hood held off the buck's wall, finder shoe mount underneath); see its README. Or make
+  your own with the points above.
 
 ---
 
