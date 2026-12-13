@@ -253,7 +253,13 @@ class Case:
             "buck": [[BUCK_X0, BUCK_Y0, 0, BUCK_L, BUCK_T, BUCK_W], "side"],
             "jacks": [[y, JACK_Z, what] for y, what in v["jacks"]],
             "screws": [list(p) for p in self.screw_points()],
+            "sensor": self.sensor_space(),
         }
+
+    def sensor_space(self):
+        """The inside of the sensor hood (x0, y0, z0, dx, dy, dz): the SHT31 board stands in it."""
+        hy1 = -WALL - HOOD_GAP
+        return [HOOD_X0, hy1 - HOOD_T - HOOD_IN_Y, 0, HOOD_L - HOOD_T, HOOD_IN_Y, HOOD_IN_Z]
 
     def dummies(self):
         lay = self.layout()

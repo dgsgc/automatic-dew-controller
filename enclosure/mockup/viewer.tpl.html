@@ -144,6 +144,17 @@ function mosfet(){const g=new T.Group(),L=35,W=16,z0=2,t=1.6,top=z0+t;
  for(let i=0;i<4;i++)B(g,1.6,0.8,0.5,21.5+i*2,6.5,top,M('#1a1a1a'));
  B(g,1.6,0.8,0.6,24,12.5,top,M('#ff4040',{emissive:'#900'}));
  return g}
+// SHT31-D breakout (GY-SHT31-D), 14 x 10.5, sensor chip on top, 4 pins down with jumper plugs on them
+function sht31(){const g=new T.Group(),L=14,W=10.5,t=1.6;
+ B(g,L,W,t,0,0,0,M('#5a2d91',{roughness:.5}));
+ for(const [x,y] of [[2,2],[2,W-2]])CZ(g,1.2,0.05,x,y,t,tin,12);
+ B(g,2.5,2.5,0.9,5.2,(W-2.5)/2,t,M('#6b6f76',{roughness:.4}));
+ CZ(g,0.5,0.05,6.45,W/2,t+0.9,black,12);
+ for(const [x,y] of [[8.6,2.4],[8.6,6.8],[3,7.6]])B(g,1.6,0.8,0.5,x,y,t,M('#c9b38a',{roughness:.6}));
+ for(let i=0;i<4;i++){const y=W/2-3.81+i*2.54;CZ(g,0.75,0.05,L-1.4,y,t,tin,12);
+  B(g,2.5,2.5,8.5,L-2.65,y-1.25,-8.5,plastic);B(g,0.64,0.64,1,L-1.72,y-0.32,t,tin)}
+ return g}
+const SENSOR_UP=[V(1,0,0),V(0,0,1),V(0,-1,0)];          // standing up, chip facing out through the hood's slots
 // 5V buck converter board, 63 x 27, parts up to about 13 mm
 function buck(){const g=new T.Group(),L=63,W=27,z0=1.5,t=1.6,top=z0+t;
  B(g,L,W,t,0,0,z0,M('#1b4f8f',{roughness:.5}));
@@ -211,6 +222,7 @@ function caseParts(k){const L=LAY[k],two=L.mods.length>1,e=L.esp32,et={t:[e[0],e
  ps.push({n:'5V buck',c:'#1b4f8f',note:'On edge along the sensor hood\'s wall, parts facing inwards, behind a low rail; it stays much cooler than the ESP32',items:[[buck,WAGO_EDGE,Object.assign(fitBox(bb),{al:'mmc'})]]});
  const ways=L.wagos[0][2];
  ps.push({n:'Wago connectors',c:'#f07d1a',note:`Two ${ways}-way Wagos on edge: 12V and power ground`,items:L.wagos.map(([b])=>[()=>wago(ways),WAGO_EDGE_Y,Object.assign(fitBox(b),{al:'ccc'})])});
+ ps.push({n:'Humidity sensor',c:'#5a2d91',note:'SHT31-D board standing in the hood, outside the box: air reaches it through the open end and the slots. Its wires run into the box through the channel past the buck\'s end',items:[[sht31,SENSOR_UP,Object.assign(fitBox(L.sensor),{al:'ccc'})]]});
  ps.push({n:'DC jacks',c:'#c3c7cc',note:L.jacks.map(j=>j[2]).join(', ').replace(/^./,c=>c.toUpperCase())+' on the rear wall',items:L.jacks.map(([y,z])=>[jack,I,{t:[0,y,z]}])});
  return ps}
 const out=k=>{const o=LAY[k].outside;return `${o[0]} × ${o[1]} × ${o[2]} mm (${o[3]} × ${o[4]} across the corner posts)`};
