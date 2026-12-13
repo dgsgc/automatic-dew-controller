@@ -54,6 +54,7 @@ p{margin:0 0 14px}
 .lead{font-size:clamp(18px,2vw,20px);color:var(--text-2)}
 .mut{color:var(--text-2)}.small{font-size:14px;color:var(--text-2)}
 .casefig+.cfiles{margin-top:18px}
+.casefig{position:relative}.open3d{position:absolute;right:12px;top:12px;z-index:2;padding:9px 14px;border-radius:10px;font-weight:600;font-size:15px;text-decoration:none;background:#62c3e6;color:#04161d}.open3d:hover{filter:brightness(1.1)}
 .casefig{margin:18px 0 0}.casemini{position:relative;aspect-ratio:16/10;background:radial-gradient(ellipse at 50% 40%,#161b22,#0b0d11);border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden}.casemini img{display:block;width:100%;height:100%;object-fit:cover}.casemini canvas{display:block;width:100%;height:100%;cursor:grab}.casemini canvas:active{cursor:grabbing}.casemini.loading::after{content:"Loading the 3D model…";position:absolute;left:14px;bottom:12px;font-size:13px;color:var(--text-2)}.casefig figcaption{margin-top:8px}
 .cfiles{margin:14px 0 16px}.cfrow{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:4px 18px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.cfrow:first-of-type{border-top:0}.cfrow b{display:block}.cflinks{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.cflinks .small{font-weight:700;letter-spacing:.06em;font-size:12.5px}.cfsep{color:var(--line)}.cfnotes{margin:10px 0 0}.cfnotes b{color:var(--text)}@media(max-width:640px){.cfrow{grid-template-columns:minmax(0,1fr)}.cfsep{display:none}}
 .label{font-size:12.5px;font-weight:700;letter-spacing:.06em;color:var(--text-2)}
@@ -225,7 +226,7 @@ footer{margin-top:64px}@media(max-width:640px){footer{margin-top:48px}}
   <div class="wrap">
     <a class="short" href="../" style="--c:#62c3e6"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12.5" fill="none" stroke="#62c3e6" stroke-width="2.6"/><path d="M16 8c3 4.2 5 7 5 9.6a5 5 0 0 1-10 0C11 15 13 12.2 16 8z" fill="#62c3e6"/></svg><span><b>ADC</b><small>Automatic Dew Controller</small></span></a>
     <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><svg class="bars" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-    <nav id="site-nav"><a href="../#why">Features</a><a href="../#controls">How you use it</a><a href="../#how">How it works</a><a href="../#works">Works with</a><a href="./" aria-current="page">Build it</a><a href="https://astroimagingtools.com/">More tools</a></nav>
+    <nav id="site-nav"><a href="../#why">Features</a><a href="../#controls">How you use it</a><a href="../#how">How it works</a><a href="../#works">Works with</a><a href="./" aria-current="page">Build it</a><a href="case/">3D view</a><a href="https://astroimagingtools.com/">More tools</a></nav>
   </div>
 </header>
 
@@ -361,6 +362,7 @@ footer{margin-top:64px}@media(max-width:640px){footer{margin-top:48px}}
   <div class="stephead"><span class="stepno">5</span><h2 id="caseh">Case</h2></div>
   <p class="mut">Our cases are a starting point for yours: one for one strap and one for two, ready to print as they are or to change for your parts and your scope.</p>
   <figure class="casefig">
+   <a class="open3d" href="case/">Take it apart in 3D</a>
    <div class="casemini"><img src="case/still.jpg" width="1200" height="900" alt="The one-strap case seen from above, see-through, with the ESP32, MOSFET module, buck, Wagos and jacks inside"></div>
    <figcaption class="small">The one-strap case, with its parts. Drag to turn it. <a href="case/">Open the full 3D mockup</a> for both cases, the lid and each part's name.</figcaption>
   </figure>
