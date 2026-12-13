@@ -211,6 +211,8 @@ footer a.fbtn.gh:hover { background: #fff; border-color: #fff; }
 footer .fgrid > p, footer .fmain > p { max-width: 60ch; }
 .wrap { max-width: 1080px; padding: 0 20px; }
 @media (max-width: 520px) { .wrap { padding: 0 16px; } }
+/* space above the footer: about 64px on desktop, 48px on phones (suite rule) */
+footer{margin-top:8px}@media(max-width:640px){footer{margin-top:12px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
