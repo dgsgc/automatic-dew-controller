@@ -62,8 +62,9 @@ and bill of materials for each version.
 - **Alternative: an ESP32-C3 Super Mini**, if space is tight. Same firmware, but its antenna is poor: on the
   test rig it held WiFi at about −80 dBm from the house, which is usable but weak. Fine near the router, or
   if you don't need WiFi at the scope (the box works without it).
-- **Also supported (not yet tried on hardware):** ESP32-S3 boards (DevKitC-1, S3 Super Mini, Waveshare
-  S3-Zero), and ESP32-S2 boards (LOLIN S2 Mini, Saola-1),
+- **Also supported (installed and set up on bare boards, not yet built into a box):** ESP32-S3 boards
+  (DevKitC-1, S3 Super Mini, Waveshare S3-Zero), and ESP32-S2 boards (LOLIN S2 Mini, Saola-1); press
+  RESET once after installing,
   or any board with one of these chips and 4 MB of flash whose pins come out (see
   the pin table). Apart from the XIAO boards below, the brand doesn't matter: the chip sets the firmware and the GPIO numbers. The web page asks
   only for the chip, with tips for common boards.
@@ -91,9 +92,9 @@ up. The box powers USB straps from its own 5 A supply.
 | **SHT31-D breakout** (I2C, 3.3 V) | 1 | Tested. Has a built-in heater the firmware uses to dry it. A **BME280** also works (not a BMP280: it has no humidity sensor). **Salt-test it before fitting** (section 7) and never clean either with IPA |
 | **5V buck module**, fixed output, "12V/24V to 5V 5A", with screw terminals | 1 | Tested. Powers the ESP32 and any USB straps. **Check it reads 5.0–5.2 V before connecting anything.** For a box with only 12V straps, a small Mini-360 set to 5.0 V also works (the ESP32 draws about 0.25 A), but not for USB straps |
 | **Panel DC jack**, 5.5 × 2.1 mm | 1 | Or a cable gland and a fixed lead. Match your power leads |
-| **Wago 221 lever connectors** | 2–5 | One group for 12V, one for GND, one for 5V if you have USB straps. The wiring diagram for your version says how many wires each takes. Two 5-way Wagos linked by a short wire hold 8 wires |
+| **Wago 221 lever connectors** | 2–5 | One group for 12V, one for GND, one for 5V if you have USB straps. The wiring sheet for your version says which sizes (221-413 3-way, 221-415 5-way) and how many. Inside our printed cases the wiring is shorter, so two small ones are enough: see `enclosure/README.md` |
 | **Hook-up wire** | | 20 AWG for 12V, GND and strap wires; 22–26 AWG (or Dupont jumpers) for the sensor and PWM wires |
-| **Enclosure** | 1 | A 3D-printed box (PETG, not PLA: it softens on a black tube in the sun) or any small project box. Sensor outside the box, in a hood that keeps rain off |
+| **Case** | 1 | One of ours (section 9) printed in PETG, or a small plastic project box. Not PLA: it softens on a black tube in the sun. Sensor outside the box, in a hood open at the bottom |
 | Inline blade fuse | optional | Fit a 5 A one **unless** the 12V port you plug into is already fused, as on most power boxes |
 | 470 µF 25 V capacitor | optional | Across 12V and GND, only if the ESP32 resets when straps switch. Neither test box needed one: the buck module already has 470 µF + 100 µF on its output |
 
@@ -119,7 +120,6 @@ up. The box powers USB straps from its own 5 A supply.
 
 - Other optocoupled MOSFET modules built on logic-level MOSFETs (for example AOD4184 or D4184 modules),
   as long as the module is happy with a 3.3 V input.
-- ESP32-S3 and ESP32-S2 boards: supported, not yet tried on hardware. Pins are in the table below.
 - SHT30 and SHT35 boards: same chip family and commands as the SHT31, so they should be found as an SHT31
   (the SHT30 is a little less accurate). The newer SHT40 family uses different commands and isn't
   supported yet.
@@ -231,6 +231,9 @@ Once the box has an update password, later updates go over WiFi: in the Arduino 
 **Port → Network ports** (it asks for the update password), or use `tools/ota_upload.sh` on a Mac or Linux
 computer.
 
+**Updating later:** unplug the 12V, connect the box by USB and run the installer on the build guide page
+again. Choose not to erase: its WiFi, passwords and settings are kept. One firmware suits every build.
+
 ---
 
 ## 7. Test the sensor first (salt test)
@@ -269,7 +272,9 @@ doesn't, open **http://192.168.4.1**). It takes five steps:
 
 Then put your phone back on your WiFi and open **http://<box name>.local** (or the box's IP address from
 your router's device list). If the box can't join your WiFi, its hotspot comes back with the setup page,
-so you can fix the details. **Run setup again**, under Network and passwords on the box's page, brings the
+so you can fix the details. A second WiFi network is optional, such as a garden or observatory network:
+the box joins whichever it can see, and **Find networks** lists the names so you needn't type them.
+**Run setup again**, under Network and passwords on the box's page, brings the
 setup page back later.
 
 **Fine-tuning, under Settings** (not needed to start):
@@ -287,7 +292,18 @@ The defaults, all changeable: off at 7 °C spread, full at 2 °C, fallback 50% i
 
 ---
 
-## 9. Mounting
+## 9. Case and mounting
+
+**The box needs a case.** It spends all night on the scope in dew, so bare boards would short or corrode,
+and the sensor needs its hood. Our cases in `enclosure/` are a starting point for yours: one for one strap
+and one for two, ready to print as they are or to change for your parts and your scope. Each is one flat
+layer about 33 mm tall, with the sensor hood held 10 mm off the buck's wall and a finder shoe mount that
+screws underneath. Print in PETG with no supports. Before printing, check your 5V buck is no longer than
+63 mm and that the foot (32 mm wide, 42 mm long) fits your finder shoe; shoes vary. They haven't been
+printed yet: if something doesn't fit, please open an issue on GitHub. Turn them around in 3D on the
+[case page](https://astroimagingtools.com/automatic-dew-controller/build/case/).
+
+Whatever case you use:
 
 - **Sensor outside the box** and away from the straps, in a hood or under a small roof, open at the
   bottom. Inside the box it reads the electronics' warmth, not the air. Keep it away from the ESP32 too: on
@@ -297,10 +313,8 @@ The defaults, all changeable: off at 7 °C spread, full at 2 °C, fallback 50% i
 - **Box on the tube or top rail**, near the straps, with short strap leads.
 - Holes, glands and any drain hole on the side that faces **down while imaging**.
 - **Conformal-coat** the ESP32 and the buck if you can: the box spends all night in 90%+ humidity.
-- **The box needs a case.** It spends all night outdoors in dew, so bare boards would short or corrode,
-  and the sensor needs its hood. `enclosure/` has printable cases for one strap and for two (PETG, about
-  33 mm tall, sensor hood held off the buck's wall, finder shoe mount underneath); see its README. Or make
-  your own with the points above.
+- Plastic, not metal, so the WiFi gets out; keep the ESP32's antenna end clear of the buck and the wiring.
+- A way to reach the ESP32's USB port, for the first install and for recovery.
 
 ---
 

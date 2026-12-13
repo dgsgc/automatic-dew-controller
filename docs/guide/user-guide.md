@@ -129,7 +129,7 @@ Keep a sensor on each remote until the link has proven itself over a few damp ni
 
 A new box runs its own hotspot, ADC- and the box name, password `adc-setup`. Join it on your phone and the
 setup page opens by itself (or open http://192.168.4.1). It asks for the box name, your home WiFi, your own
-hotspot and update passwords, and what each strap is on, then the box restarts and joins your WiFi. If it
+hotspot and update passwords, and what each strap is on; tap **Restart the box** and it joins your WiFi. If it
 can't join, the setup page comes back on the hotspot. **Run setup again** under Network and passwords brings
 it back later (it needs the update password once one is set).
 
@@ -150,21 +150,28 @@ Under **Network and passwords** on the box's page:
 Passwords are never shown, only whether each is set; leave one blank to keep it. Once an update password is set,
 any change here needs it. Restart the box to use new details.
 
-## NINA and other ASCOM software
+## N.I.N.A. and other ASCOM software
 
-The box speaks ASCOM Alpaca, so NINA finds it on the network with no driver to install. In NINA's equipment
+The box speaks ASCOM Alpaca, so N.I.N.A. finds it on the network with no driver to install. In N.I.N.A.'s equipment
 tabs, choose the box under **Switch** (each channel's power, 0–100%, and an auto on/off; plus read-only
 air temperature, humidity, dew point and, on the PCB, input voltage) and under **Weather** (temperature,
-humidity, dew point). Power set from NINA works like the page's buttons: it isn't saved, and a restart returns
+humidity, dew point). Power set from N.I.N.A. works like the page's buttons: it isn't saved, and a restart returns
 the channel to auto. The ASIAIR doesn't use ASCOM; use the phone page there.
 
 ## Updating the firmware
 
-Updates go over WiFi and need the update password set when the box was built. The straps switch off while
-an update runs, and the box restarts on the new firmware. If an update fails over a weak link, just try
-again: the box keeps running its old firmware.
+The easy way: unplug the 12V, connect the box to a computer by USB and run the installer on the
+[build guide page](https://astroimagingtools.com/automatic-dew-controller/build/) again. Choose not to erase:
+the box keeps its WiFi, passwords and settings.
+
+Updates can also go over WiFi, once an update password is set. The straps switch off while an update runs,
+and the box restarts on the new firmware. If an update fails over a weak link, just try again: the box keeps
+running its old firmware.
 
 ## Monitoring from a computer
+
+To watch several boxes together, with logging and warnings, the free
+[Astro Rig Monitor](https://astroimagingtools.com/astro-rig-monitor/) finds them on your network.
 
 The box answers **http://\<box\>/api/status** with its readings as JSON (name, state, air temperature,
 humidity, dew point, spread, WiFi signal and each channel's power and mode), `role`,
@@ -177,4 +184,5 @@ every 30 seconds or so. Read it only (GET): never change settings from a script.
 - **Dew on the optics anyway:** check the strap is touching the dew shield or lens cell all round, that
   its channel is enabled, and the spread settings above.
 - **Box not on the page:** it may have started its hotspot (it does if neither WiFi network is found within 20 s
-  of power-up). Join the hotspot with the box's name. Power-cycling it near the house makes it try home WiFi again.
+  of power-up). Join the hotspot with the box's name. While nobody is joined to its hotspot it looks for the WiFi again
+every few minutes; power-cycling it near the house makes it try straight away.

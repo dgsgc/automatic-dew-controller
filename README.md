@@ -58,7 +58,7 @@ the ESP32-C6, H2, CAM and ESP8266.
 | `docs/guide/` | The build guide web page with the installer, the wiring page, the release firmware, and the guides as text |
 | `docs/home/` | The project page |
 | `diagram/` | The script that draws every wiring sheet and checks each one |
-| `enclosure/` | Printable cases (STEP and STL) and the scripts that make them |
+| `enclosure/` | Printable cases for one strap and for two (STEP and STL), the scripts that make them and the 3D mockup |
 | `hardware/adc-board/` | A custom PCB that replaces the hand wiring (designed, not yet made) |
 | `tools/` | Release build, upload over WiFi, and site publishing scripts |
 
@@ -79,7 +79,8 @@ Most people should use the installer on the build guide page. To change the code
 ## Status
 
 Built and in use on two scopes (a 12V two-strap box and a USB one-strap box). The original ESP32 and the
-ESP32-C3 are tested on hardware, and the S3 and S2 have passed a full install and setup on bare boards (press the RESET button once after installing). The
+ESP32-C3 are tested on hardware, and the S3 and S2 have passed a full install and setup on bare boards
+(press the RESET button once after installing). The printable cases are designed but not yet printed. The
 PCB is designed but not yet ordered.
 
 ## Licence
