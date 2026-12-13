@@ -350,6 +350,17 @@ footer .fgrid > p, footer .fmain > p { max-width: 60ch; }
     <p style="margin-top:16px"><a class="ibtn" id="wirego" href="wiring/" style="text-decoration:none;display:inline-flex;align-items:center">Open the wiring page</a></p>
    </div>
   </div>
+  <h3 id="case" style="margin-top:34px">A case (optional)</h3>
+  <p class="mut">Most builders make their own case, sized for their parts and their scope. Whatever you make, these matter:</p>
+  <ul class="tips mut">
+   <li><b>Sensor outside the box.</b> The ESP32 and the buck warm the air inside, so mount the sensor outside, ideally a few cm away. If it still reads warm, use <b>Air temp correction</b> in Settings. (A sensor hood against the ESP32's wall read about 4–5 °C high on an RC6.)</li>
+   <li><b>Cables out of the side that faces down</b> while imaging, with a small drain hole there, so dew runs out rather than in.</li>
+   <li><b>Plastic, not metal</b>, so the WiFi gets out. Keep the ESP32's antenna end clear of the buck and the wiring.</li>
+   <li><b>A way to reach the ESP32's USB port</b>, for the first install and for recovery.</li>
+   <li><b>PETG or ASA</b> rather than PLA if the box might sit in the sun.</li>
+   <li><b>Something to mount it with</b>, such as a finder foot, a Vixen-style rail or a strap.</li>
+  </ul>
+  <p class="mut" style="margin-top:12px">Our files are a starting point, <a href="https://github.com/dgsgc/automatic-dew-controller/tree/main/enclosure">on GitHub</a>. They're sized for our exact parts (ESP32 DevKit, buck, MOSFET modules) and an RC6's top rail. The case used on the RC6 is printed and in use (STL and STEP, base and lid). A smaller three-part design is there too: it hasn't been printed yet.</p>
  </section>
 
  <section class="step" id="salt" aria-labelledby="salth">
@@ -402,7 +413,7 @@ footer .fgrid > p, footer .fmain > p { max-width: 60ch; }
  <h3>N.I.N.A. and ASCOM</h3>
  <p class="mut">The box speaks ASCOM Alpaca: N.I.N.A. finds the box on the network with no driver. Under <b>Switch</b>, each channel's power (0–100%) and auto; under <b>Weather</b>, temperature, humidity and dew point. Not saved: a restart returns to auto. The ASIAIR doesn't use ASCOM.</p>
  <h3>Mounting</h3>
- <p class="mut">Sensor outside the box, away from the straps and the ESP32's warmth, under a hood open at the bottom. Near the ESP32 it reads 2–5 °C high: the dew point stays right, but set <b>Air temp correction</b> (minus, towards the safe side) against a shaded thermometer outdoors. Box on the tube or top rail near the straps. Holes on the side facing down while imaging. Print in PETG, not PLA. Conformal-coat the boards if you can.</p>
+ <p class="mut">Box on the tube or top rail near the straps. Sensor outside the box, away from the straps and the ESP32's warmth, under a hood open at the bottom (see <a href="#case">A case</a>). Near the ESP32 it reads 2–5 °C high: the dew point stays right, but set <b>Air temp correction</b> (minus, towards the safe side) against a shaded thermometer outdoors. Conformal-coat the boards if you can.</p>
 </div></section>
 
 <section id="trouble" class="step"><div class="wrap">
