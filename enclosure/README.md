@@ -3,8 +3,8 @@
 Printable cases for a hand-wired ADC: one ESP32 DevKit, the 5V buck from the parts list, one or two
 MOSFET modules, two Wagos and panel DC jacks. There is one case for **one strap** and one for **two
 straps**, each in a single layer, as small as the parts allow, with a **finder shoe mount** that screws
-under the floor. All of it is made by `make_case.py`. Nothing has been printed yet, so check your own
-parts' sizes first (see the end of this page).
+under the floor. All of it is made by `make_case.py`. Check your own parts' sizes
+first (see the end of this page).
 
 | Case | Folder | Outside | Across the corner posts | Across with the sensor hood |
 |---|---|---|---|---|

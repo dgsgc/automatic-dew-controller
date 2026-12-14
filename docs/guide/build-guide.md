@@ -299,8 +299,7 @@ and the sensor needs its hood. Our cases in `enclosure/` are a starting point fo
 and one for two, ready to print as they are or to change for your parts and your scope. Each is one flat
 layer about 33 mm tall, with the sensor hood held 10 mm off the buck's wall and a finder shoe mount that
 screws underneath. Print in PETG with no supports. Before printing, check your 5V buck is no longer than
-63 mm and that the foot (32 mm wide, 42 mm long) fits your finder shoe; shoes vary. They haven't been
-printed yet: if something doesn't fit, please open an issue on GitHub. Turn them around in 3D on the
+63 mm and that the foot (32 mm wide, 42 mm long) fits your finder shoe; shoes vary. Turn them around in 3D on the
 [case page](https://astroimagingtools.com/automatic-dew-controller/build/case/).
 
 Whatever case you use:

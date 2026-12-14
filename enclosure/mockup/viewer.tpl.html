@@ -227,8 +227,8 @@ function caseParts(k){const L=LAY[k],two=L.mods.length>1,e=L.esp32,et={t:[e[0],e
  return ps}
 const out=k=>{const o=LAY[k].outside;return `${o[0]} × ${o[1]} × ${o[2]} mm (${o[3]} × ${o[4]} across the corner posts)`};
 const CASES={
- single:{title:'One strap',size:out('single'),status:'Designed, not yet printed',parts:caseParts('single')},
- double:{title:'Two straps',size:out('double'),status:'Designed, not yet printed',parts:caseParts('double')}};
+ single:{title:'One strap',size:out('single'),parts:caseParts('single')},
+ double:{title:'Two straps',size:out('double'),parts:caseParts('double')}};
 
 function geo(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(u.buffer),3));g.computeVertexNormals();return g}
@@ -249,7 +249,7 @@ function build(key){
  box.getCenter(center);radius=box.getSize(V(0,0,0)).length()/2;
  grid.position.y=new T.Box3().setFromObject(root).min.y-0.5;
  const meta=document.getElementById('meta');meta.textContent='';
- meta.append(Object.assign(document.createElement('b'),{textContent:d.title}),` · ${d.size} outside · ${d.status}`);
+ meta.append(Object.assign(document.createElement('b'),{textContent:d.title}),` · ${d.size} outside`);
  const list=document.getElementById('parts');list.textContent='';
  objs.forEach((o,i)=>{const p=o.userData.p,l=document.createElement('label');l.className='row';
   const cb=document.createElement('input');cb.type='checkbox';cb.checked=p.k!=='lid'||lidOn;cb.id='p'+i;
