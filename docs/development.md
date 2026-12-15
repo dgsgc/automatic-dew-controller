@@ -156,6 +156,11 @@ tools/publish_site.sh      # maintainer: copies docs/home and docs/guide into th
 `build_release.sh` refuses to build if a value from `secrets.h` or a home folder path turns up in the sources
 or the images.
 
+**Built with (release 2.12.0):** Arduino ESP32 core (esp32 by Espressif) 3.3.2, Adafruit BME280 Library
+2.3.0, Adafruit Unified Sensor 1.1.15 and Adafruit BusIO 1.17.4, through the arduino-cli 1.6.0 that comes
+with the Arduino IDE. Install these versions to rebuild the same images. Update this line with each
+release. Their licences: [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md).
+
 ## Roadmap
 
 - Outdoor tests to settle the air temperature correction for a sensor beside the box (first night 11–12 Dec

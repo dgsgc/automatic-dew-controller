@@ -85,4 +85,5 @@ PCB is designed but not yet ordered.
 
 ## Licence
 
-[MIT](LICENSE). Build at your own risk: you're wiring a 12V supply to heaters that draw several amps.
+[MIT](LICENSE). The firmware and the pages also use other people's libraries, under their own licences:
+see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Build at your own risk: you're wiring a 12V supply to heaters that draw several amps.
