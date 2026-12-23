@@ -266,29 +266,28 @@ doesn't, open **http://192.168.4.1**). It takes five steps:
 2. **Home WiFi**: pick it from the list and enter its password, or choose hotspot only.
 3. **Passwords**: your own **hotspot password** (8+ characters, replaces adc-setup) and an **update
    password** (needed for updates over WiFi; recommended).
-4. **Dew straps**: 1 or 2, and what each is on, filled in from the installer.
-5. **Check and save**: the page shows how to reach the box's page next; tap **Restart the box** when
+4. **Dew straps**: what each is on, filled in from the installer, or **No second strap**. Then tap **Save**.
+5. **Ready to go**: the page shows the box's address and how to open it; tap **Restart the box** when
    you've read it, and the box joins your WiFi.
 
 Then put your phone back on your WiFi and open **http://<box name>.local** (or the box's IP address from
 your router's device list). If the box can't join your WiFi, its hotspot comes back with the setup page,
 so you can fix the details. A second WiFi network is optional, such as a garden or observatory network:
-the box joins whichever it can see, and **Find networks** lists the names so you needn't type them.
-**Run setup again**, under Network and passwords on the box's page, brings the
-setup page back later.
+the box joins whichever it can see. Add it on the box's page, under Settings, **WiFi**.
+**Set up again**, also under Settings, brings the setup page back later.
 
 **Fine-tuning, under Settings** (not needed to start):
 
-Set **Channels in use** (1 or 2; restart after changing it), then:
+Set **Straps on this box** (1 or 2; restart after changing it), then:
 
-1. **Box name**, for example `adc-rc6`. Its address becomes `adc-rc6.local` after a restart.
-2. **Name each channel** (Objective, Secondary, Guide scope…), and tick **Enabled** for each fitted strap.
-3. **Max %** per channel: 100% for a refractor objective or a guide scope. **40%** is a good start for an
+1. **Name and updates**: the box name, for example `adc-rc6`. Its address becomes `adc-rc6.local` after a restart.
+2. Open each strap to **name** it (Objective, Secondary, Guide scope…), and turn on **In use** if it's fitted.
+3. **Most heat**: 100% for a refractor objective or a guide scope. **40%** is a good start for an
    RC or SCT primary.
-4. **Trickle**: 10% when RH is above 50% is a good start.
+4. **Gentle warmth**: least heat 10% when humidity is over 50% is a good start.
 5. **Save**.
 
-The defaults, all changeable: off at 7 °C spread, full at 2 °C, fallback 50% if the sensor fails.
+The defaults, all changeable: start warming 7 °C above the dew point, full heat at 2 °C, fixed heat 50% if the sensor fails.
 
 ---
 
@@ -307,7 +306,7 @@ Whatever case you use:
 - **Sensor outside the box** and away from the straps, in a hood or under a small roof, open at the
   bottom. Inside the box it reads the electronics' warmth, not the air. Keep it away from the ESP32 too: on
   the RC6 box a vented pocket on the case wall next to the ESP32 read 2–5 °C high. The dew point stays right
-  (and the warmth keeps the sensor dry), but the air temperature needs the **Air temp correction** setting.
+  (and the warmth keeps the sensor dry), but the air temperature needs the **Air temperature correction** setting.
   A sensor on a lead, or at the far end of the lid on a hood, avoids it.
 - **Box on the tube or top rail**, near the straps, with short strap leads.
 - Holes, glands and any drain hole on the side that faces **down while imaging**.
@@ -321,7 +320,7 @@ Whatever case you use:
 
 | What you see | Likely cause |
 |---|---|
-| Page shows **FALLBACK**, no readings | Sensor not found. Open **http://<box>/api/i2c**: an SHT31 shows `0x44`, a BME280 `0x76` or `0x77`. Nothing listed: SDA and SCL swapped, a bad solder joint on the sensor's header (a header just pushed in, not soldered, doesn't work), or no 3V3 |
+| Page says **Sensor not working** | Sensor not found. Open **http://<box>/api/i2c**: an SHT31 shows `0x44`, a BME280 `0x76` or `0x77`. Nothing listed: SDA and SCL swapped, a bad solder joint on the sensor's header (a header just pushed in, not soldered, doesn't work), or no 3V3 |
 | Humidity reads high, straps on in dry weather | Salt-test the sensor. Has it been cleaned with IPA? |
 | Strap only gently warm at 100% | Module + not on 12V (see the parts section), or a USB strap on a weak USB port. Meter across LOAD and −: it should be under 0.1 V |
 | Strap hot all the time, even on Off | Strap negative wired to − or GND instead of LOAD |
@@ -336,7 +335,7 @@ Whatever case you use:
 
 - These straps draw several amps. Use 20 AWG or thicker wire for power and strap leads, and a fused
   supply.
-- Run the straps under their rated power: the firmware's Max % per channel caps them.
+- Run the straps under their rated power: each strap's **Most heat** setting caps it.
 - Keep the box's 12V and the computer's USB apart (rule 5 above).
 - Don't leave a box running unattended indoors on a bench with straps rolled up: a strap needs to be
   on something to shed its heat.

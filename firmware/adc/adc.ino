@@ -45,6 +45,7 @@
 #include <mbedtls/md.h>
 #include "dew_logic.h"
 #include "link_logic.h"
+#include "page_head.h"
 #include "web_page.h"
 #include "setup_page.h"
 
@@ -70,7 +71,7 @@
 #define LINK_KEY ""
 #endif
 
-#define FW_VERSION "2.12.0"
+#define FW_VERSION "2.13.0"
 
 // ======================= Fixed configuration =======================
 
@@ -1133,6 +1134,14 @@ void sendToSetup() {
   server.send(302, "text/plain", "");
 }
 
+// Both pages start with PAGE_HEAD (their look and shared helpers).
+void sendPage(const char* body) {
+  server.setContentLength(strlen(PAGE_HEAD) + strlen(body));
+  server.send(200, "text/html", "");
+  server.sendContent(PAGE_HEAD, strlen(PAGE_HEAD));
+  server.sendContent(body, strlen(body));
+}
+
 void handleOverride() {
   int ch = server.arg("ch").toInt();
   if (!server.hasArg("ch") || !server.hasArg("pct") || ch < 0 || ch >= NUM_CH) {
@@ -1172,7 +1181,7 @@ void startServices() {
   if (servicesStarted) return;
   servicesStarted = true;
 
-  server.on("/", HTTP_GET, [] { server.send(200, "text/html", setupDone ? PAGE_HTML : SETUP_HTML); });
+  server.on("/", HTTP_GET, [] { sendPage(setupDone ? PAGE_HTML : SETUP_HTML); });
   server.on("/api/setup", HTTP_GET, handleGetSetup);
   server.on("/api/setup", HTTP_POST, handlePostSetup);
   server.on("/api/rerun", HTTP_POST, handlePostRerun);

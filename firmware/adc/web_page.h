@@ -1,226 +1,218 @@
-// The phone page, served at "/". Plain HTML/JS, talks to /api/*.
+// The phone page, served at "/" once the box is set up, after PAGE_HEAD.
+// Everyday screen, one screen per strap, and Settings with screens under it;
+// the screen is in the address hash, so Back works. Polls /api/status.
+// Preview without a box: tools/page_preview.py
 #pragma once
 
-static const char PAGE_HTML[] = R"HTML(<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Automatic Dew Controller</title>
-<style>
-:root{--bg:#101214;--card:#1b1e22;--fg:#e6e6e6;--mut:#8a9099;--acc:#4ea1ff;--warn:#ffb347;--bad:#ff5c5c;--ok:#5cd67a;--btn:#2a2e34}
-*{box-sizing:border-box}
-html{background:var(--bg)}
-body{margin:0 auto;max-width:560px;padding:16px;background:var(--bg);color:var(--fg);font:16px system-ui,-apple-system,sans-serif}
-body.night{filter:grayscale(1) sepia(1) saturate(6) hue-rotate(-50deg) brightness(.55)}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px}
-h1{font-size:20px;margin:0;overflow-wrap:anywhere}
-h3{margin:16px 0 4px;font-size:15px}
-.badge{padding:3px 10px;border-radius:12px;font-size:13px;font-weight:700;background:#555;color:#000;white-space:nowrap}
-.card{background:var(--card);border-radius:12px;padding:14px;margin-bottom:12px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.l{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
-.v{font-size:26px;font-weight:600}
-.chhead{display:flex;justify-content:space-between;align-items:baseline}
-.pct{font-size:24px;font-weight:600}
-.bar{height:10px;background:var(--btn);border-radius:5px;overflow:hidden;margin:8px 0 10px}
-.bar>div{height:100%;background:var(--acc);width:0;transition:width .4s}
-.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-button{background:var(--btn);color:var(--fg);border:0;border-radius:8px;padding:9px 13px;font-size:14px}
-button.on{background:var(--acc);color:#000;font-weight:600}
-label{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:14px;gap:10px}label.inl{justify-content:flex-start;padding:0 0 0 8px}#nf h3{margin:18px 0 2px}#nf h3:first-child{margin-top:10px}#nf h3+.mut{margin:0 0 4px}.conf{border-top:1px solid #3a3f46;margin-top:14px;padding-top:6px}.conf .mut{margin:0}.mut.bad{color:#ff6b6b}
-input{background:var(--btn);color:var(--fg);border:1px solid #3a3f46;border-radius:6px;padding:6px;font-size:15px}
-input[type=number]{width:80px}input[type=text]{width:150px}
-input[type=checkbox]{width:22px;height:22px}
-select{background:var(--btn);color:var(--fg);border:1px solid #3a3f46;border-radius:6px;padding:6px;font-size:15px}
-.rm{padding:6px 0;border-top:1px solid #2a2e34}.rm:first-of-type{border-top:0}
-summary{cursor:pointer;font-weight:600}
-.mut{color:var(--mut);font-size:13px}
-</style></head><body>
-<header><h1 id="name">ADC</h1><span class="badge" id="state">...</span></header>
-<div class="card" id="setup" style="display:none;border:1px solid var(--warn)"></div>
-<div class="card grid">
- <div><div class="l">Air temp</div><div class="v" id="t">-</div></div>
- <div><div class="l">Humidity</div><div class="v" id="rh">-</div></div>
- <div><div class="l">Dew point</div><div class="v" id="dp">-</div></div>
- <div><div class="l">Spread</div><div class="v" id="sp">-</div></div>
-</div>
-<div class="card" id="lk" style="display:none"></div>
-<div id="chs"></div>
-<details class="card" id="setd"><summary>Settings</summary><form id="f"></form></details>
-<details class="card" id="netd"><summary>Network and passwords</summary><form id="nf">
- <h3>Home WiFi</h3>
- <label>Name <input type="text" name="ssid" id="ssid" list="nets" autocomplete="off"></label>
- <label>Password <input type="password" name="pass" id="npass" autocomplete="new-password"></label>
- <h3>Second WiFi <span class="mut">(optional)</span></h3>
- <p class="mut">Such as a garden or observatory network. The box joins whichever it can see, and the stronger if both.</p>
- <label>Name <input type="text" name="ssid2" id="ssid2" list="nets" autocomplete="off"></label>
- <label>Password <input type="password" name="pass2" id="npass2" autocomplete="new-password"></label>
- <p class="row"><button type="button" id="scan">Find networks</button><span class="mut" id="scant">Then tap a name box to pick one.</span></p>
- <datalist id="nets"></datalist>
- <p class="mut" id="won"></p>
- <h3>The box's own WiFi <span id="hsn" class="mut"></span></h3>
- <p class="mut">It starts when your home WiFi isn't found, such as in the field.</p>
- <label>Password <input type="password" name="ap" id="nap" autocomplete="new-password"></label>
- <h3>Updates over WiFi</h3>
- <p class="mut">A password for installing new firmware over WiFi. Updates are off until one is set.</p>
- <label>Password <input type="password" name="ota" id="nota" autocomplete="new-password"></label>
-<label id="linkf" style="display:none">Link key (master/remote) <input type="password" name="link" autocomplete="new-password" placeholder="blank: update password"></label>
- <p class="mut" id="linkt" style="display:none">The link key must match on every box in a master/remote group.</p>
- <div id="curl" class="conf"><label>Current update password <input type="password" name="cur" autocomplete="current-password" placeholder="needed to save"></label>
- <p class="mut">Changes here need the update password you have now.</p></div>
- <p class="row"><button type="submit">Save</button><label class="inl"><input type="checkbox" id="nshow"> Show passwords</label></p>
- <p class="mut" id="nsaved">Leave a password blank to keep it. Changes are used after a restart.</p>
- <h3>Setup</h3>
- <p class="row"><button type="button" id="rerun">Run setup again</button></p>
- <p class="mut">Brings back the step-by-step setup page (name, WiFi, passwords, straps)<span id="rerunc" style="display:none">; it needs the current update password above</span>.</p>
-</form></details>
-<p class="mut" id="foot"></p>
-<p class="row"><button id="night" type="button">Night mode</button></p>
-<script>
-const $=id=>document.getElementById(id);
-const f1=v=>v==null?'-':v.toFixed(1);
-const STATE_COL={OK:'var(--ok)',HOLD:'var(--warn)',WAIT:'#888',DRYING:'var(--acc)',FALLBACK:'var(--bad)'};
-const PRESETS=[['Auto',-1],['Off',0],['25%',25],['50%',50],['100%',100]];
-let built=0;
-function post(url,data){return fetch(url,{method:'POST',body:new URLSearchParams(data)});}
-function upt(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h+'h '+m+'m';}
-function buildChannels(ch){
- let h='';
- ch.forEach((c,i)=>{h+=`<div class="card" id="c${i}"><div class="chhead"><div><b id="cn${i}"></b> <span class="mut" id="cm${i}"></span></div><span class="pct" id="cp${i}"></span></div>
- <div class="mut" id="cs${i}"></div><div class="bar"><div id="cb${i}"></div></div><div class="row" id="cr${i}">`+
- PRESETS.map(p=>`<button type="button" data-ch="${i}" data-v="${p[1]}">${p[0]}</button>`).join('')+`</div></div>`;});
- $('chs').innerHTML=h; built=ch.length;
- document.querySelectorAll('[data-ch]').forEach(b=>b.onclick=async()=>{await post('/api/override',{ch:b.dataset.ch,pct:b.dataset.v});poll();});
+static const char PAGE_HTML[] = R"HTML(
+let S=null,C=null,N=null,cur='home',miss=0,down=false,PK={w:1,s:''},changed='';   // status, settings, network
+const f1=v=>v==null?'–':v.toFixed(1)+'°';
+const used=()=>S?S.ch.map((c,i)=>({...c,i})).filter(c=>c.en):[];
+const gone=()=>miss>1||(!S&&miss>0);
+
+// ---- Everyday screen ----
+function how(c){   // what a strap is doing, in a few words
+ if(!c.en)return 'Not in use';
+ if(c.hot)return 'Too hot: off until it cools';
+ if(c.mode==='Waiting')return 'Waiting for the sensor';
+ const lim=c.max<100&&c.duty>=c.max;
+ if(c.ovr>=0)return !c.ovr?'Turned off by you':c.ovr>c.max?'Set by you, limited to '+c.max+'%':'Set by you';
+ if(c.mode==='Fallback')return 'Fixed heat, no sensor';
+ if(!c.duty)return 'Not needed';
+ return 'Automatic'+(lim?', at its '+c.max+'% limit':c.mode==='Trickle'?', gentle warmth':c.prb&&c.st==null?', strap probe not reading':'');
 }
-function render(s){
- $('name').textContent=s.name;document.title=s.name;
- const b=$('state');b.textContent=s.state;b.style.background=STATE_COL[s.state]||'#888';
- $('t').textContent=f1(s.t)+'°';$('rh').textContent=s.rh==null?'-':s.rh.toFixed(0)+'%';
- $('dp').textContent=f1(s.dp)+'°';$('sp').textContent=f1(s.spread)+'°';
- renderLink(s);
- if(built!==s.ch.length)buildChannels(s.ch);
- s.ch.forEach((c,i)=>{
-  $('cn'+i).textContent='CH'+(i+1)+' '+c.name;
-  $('cm'+i).textContent=c.en?c.mode+(c.ovr>=0||c.hot?'':' (max '+c.max+'%)'):'Disabled';
-  $('cs'+i).textContent=c.st==null?(c.prb?'Strap probe not reading':''):'Strap '+c.st.toFixed(1)+'°'+(s.dp==null?'':' · '+(c.st-s.dp).toFixed(1)+'° above dew point');
-  $('cs'+i).style.color=c.hot?'var(--bad)':'';
-  $('cp'+i).textContent=c.en?Math.round(c.duty)+'%':'';
-  $('cb'+i).style.width=c.duty+'%';
-  $('cr'+i).style.display=c.en?'':'none';
-  $('cr'+i).querySelectorAll('button').forEach(x=>x.classList.toggle('on',+x.dataset.v===c.ovr));
- });
- $('foot').textContent=(s.wifi==='AP'?'Hotspot ':'WiFi ')+s.ip+(s.wifi==='AP'?'':' · '+s.rssi+' dBm')+
-  ' · '+(s.sensor?s.sensor+' · ':'')+(s.p==null?'':s.p.toFixed(0)+' hPa · ')+(s.vin==null?'':s.vin.toFixed(1)+' V in · ')+'up '+upt(s.uptime)+' · fw '+s.fw;
+function say(){   // [colour, headline, why]
+ if(gone())return ['bad','Can’t reach the box','The box carries on by itself. Check your phone is on the same WiFi, or on the box’s own.'];
+ if(!S)return ['','Connecting','Asking the box for its readings.'];
+ const a=used(),m=a.filter(c=>c.ovr>=0),g=S.spread,un=' until you go back to automatic or the box restarts.';
+ const hot=a.filter(c=>c.hot);
+ if(hot.length)return ['bad',hot[0].name+' too hot','The box turned it off to protect it. Check the strap and its probe.'];
+ if(!a.length)return ['warn','No straps in use','Turn one on under Settings.'];
+ if(S.state==='WAIT')return ['','Starting up','Waiting for the first reading. The straps stay off until then.'];
+ if(S.state==='FALLBACK')return ['bad',S.link?'No readings':'Sensor not working',(m.length?'Automatic straps are on fixed heat.':'The straps are on fixed heat, so your optics stay clear.')+(S.link?' The main box can’t be heard.':' Check the sensor’s wires.')];
+ if(m.length===a.length&&m.every(c=>!c.ovr))return ['warn','Straps off','You turned '+(a.length>1?'them':'it')+' off. '+(a.length>1?'They stay':'It stays')+' off'+un];
+ if(m.length===a.length&&m.every(c=>c.ovr===100))return ['','Full heat','You turned the heat up. It stays on'+un];
+ if(m.length)return ['','Set by you',m.map(c=>c.name).join(' and ')+(m.length>1?' are':' is')+' on manual'+un];
+ if(S.state==='DRYING')return ['warn','Drying the sensor','It got soaked, so it’s warming itself dry. The straps keep their heat.'];
+ if(S.state==='HOLD')return ['warn','Missed a reading','Using the last one for now. If this stays, check the sensor’s wires.'];
+ const w=a.filter(c=>c.duty>0);
+ if(!w.length)return ['good','Nice and dry','The air is well above the dew point, so the straps are resting.'];
+ if(w.every(c=>c.mode==='Trickle'))return ['good','All clear','No dew near. A little warmth keeps the optics ready.'];
+ return ['good','Keeping dew off',g!=null&&C&&w.some(c=>C.ch[c.i]&&g<=C.ch[c.i].full)?'Dew is very close, so the straps are as warm as you allow.':'The air is getting damp, so the straps are warming.'];
 }
-const dbm=v=>v==null?'':' · '+v+' dBm';
+function air(){   // how far the air is from dew, on the first strap's heating line
+ if(!S||S.t==null||S.spread==null)return `<div class="air"><div class="gap"><b>–</b><span>${S&&S.state==='FALLBACK'?'no reading from the sensor':'no reading yet'}</span></div></div>`;
+ const g=S.spread,u=used().find(c=>!c.prb&&C&&C.ch[c.i]);let svg='';
+ if(u){const c=C.ch[u.i],top=Math.max(10,c.off+3),x=v=>Math.max(0,Math.min(1,v/top))*311,X=x(g),y=58-48*Math.max(0,Math.min(1,(c.off-g)/(c.off-c.full)));
+  const near=c.off-c.full<top*.1;
+  svg=`<svg class="curve" viewBox="0 0 311 82" role="img" aria-label="Heat rises as the air nears its dew point: off at ${c.off} degrees above it, full at ${c.full}">
+  <path d="M0 58V10H${x(c.full)}L${x(c.off)} 58Z" fill="var(--tint)"/><path d="M0 10H${x(c.full)}L${x(c.off)} 58H311" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M${X} 2V58" stroke="var(--text)" stroke-width="2"/><circle cx="${X}" cy="${y}" r="6" fill="var(--text)" stroke="var(--panel)" stroke-width="3"/>
+  <text x="0" y="77">Dew</text>${x(c.full)<42||near?'':`<text x="${x(c.full)}" y="77" text-anchor="middle">${c.full}°</text>`}<text x="${x(c.off)}" y="77" text-anchor="middle">${x(c.off)<42?'':c.off+'°'}</text><text x="311" y="77" text-anchor="end">Dry</text></svg>`;}
+ return `<div class="air"${gone()?' style="opacity:.45"':''}><div class="gap"><b>${f1(Math.abs(g))}</b><span>${g<0?'below':'above'} the dew point</span></div>${svg}
+ <div class="trio"><div><small>Air</small><b>${f1(S.t)}</b></div><div><small>Dew point</small><b>${f1(S.dp)}</b></div><div><small>Humidity</small><b>${S.rh==null?'–':Math.round(S.rh)+'%'}</b></div></div></div>`;
+}
 const ago=s=>s==null?'never':s<90?s+' s ago':Math.round(s/60)+' min ago';
-function renderLink(s){
- const k=$('lk');
- if(s.link){const l=s.link,o=l.own;
-  let h='<div class="l">Link to master</div>';
-  if(l.using)h+=`<div>Using readings from <b>${l.master}</b>${dbm(l.rssi)} · heard ${ago(l.age)}</div>`;
-  else if(l.up)h+=`<div>Hearing <b>${l.master}</b> but it has no reading: using own sensor</div>`;
-  else h+=`<div style="color:var(--warn)">${l.master?'Master '+l.master+' last heard '+ago(l.age):'No master heard yet'}: using own sensor</div>`+
-   (l.searching?'<div class="mut">Searching WiFi channels for it…</div>':'');
-  h+=`<div class="mut">Own sensor: ${o.state}${o.t==null?'':' · '+f1(o.t)+'° · '+o.rh.toFixed(0)+'% · spread '+f1(o.spread)+'°'}`+
-   ` · WiFi channel ${s.wch}${l.want?' · master set to '+l.want:''}</div>`;
-  k.innerHTML=h;k.style.display='';
- }else if(s.remotes){
-  let h='<div class="l">Remote boxes</div>';
-  if(!s.remotes.length)h+=`<div class="mut">None heard yet. Set a box's role to Remote (WiFi channel ${s.wch}).</div>`;
-  s.remotes.forEach(r=>{
-   h+=`<div class="rm"><div class="chhead"><b>${r.name}</b><span style="color:${r.up?'var(--ok)':'var(--bad)'}">${r.up?'linked':'offline'}</span></div>`+
-   `<div>`+r.ch.map((c,i)=>'CH'+(i+1)+' '+(c.en?c.duty+'% '+c.mode:'off')).join(' · ')+`</div>`+
-   `<div class="mut">${r.using?'Using these readings':'Using own sensor ('+r.own+')'} · heard ${ago(r.age)}${dbm(r.rssi)} · fw ${r.fw}</div></div>`;});
-  k.innerHTML=h;k.style.display='';
- }else k.style.display='none';
+function others(){   // boxes sharing their readings: only when this one has a role
+ let r=[];
+ if(S&&S.link){const l=S.link;r=[act(l.using?'Using '+esc(l.master)+'’s readings':'Using its own sensor',l.using||l.up?'Heard '+ago(l.age):l.searching?'Looking for the main box':'Main box last heard '+ago(l.age))];}
+ else if(S&&S.remotes)r=S.remotes.length?S.remotes.map(b=>act(esc(b.name)+(b.up?'':': offline'),b.ch.map(c=>c.en?c.duty+'%':'off').join(', ')+' · heard '+ago(b.age))):[act('No other boxes heard yet','')];
+ return r.length?grp('Other boxes',r):'';
 }
-async function poll(){
- try{const r=await fetch('/api/status');render(await r.json());}
- catch(e){const b=$('state');b.textContent='No connection';b.style.background='var(--bad)';}
-}
-function num(n,v,step,min,max){return `<input type="number" name="${n}" value="${v}" step="${step}" min="${min}" max="${max}">`;}
-let NET={},SHARE=false;   // sharing readings between boxes: hidden unless this box already has a role set
-function showShare(){$('linkf').style.display=$('linkt').style.display=SHARE?'':'none';}
-async function loadNet(){
- NET=await (await fetch('/api/net')).json();
- $('ssid').value=NET.ssid;$('npass').placeholder=NET.pass?'saved':'none';
- $('ssid2').value=NET.ssid2||'';$('npass2').placeholder=NET.pass2?'saved':'none';
- $('won').textContent=NET.on?'Now on '+NET.on+'.':'';
- $('nap').placeholder=NET.apdefault?'adc-setup: set your own':'saved';$('nota').placeholder=NET.ota?'saved':'not set: updates off';
- $('curl').style.display=$('rerunc').style.display=NET.ota?'':'none';
- const w=[];
- if(!NET.ssid&&!NET.ssid2)w.push('No home WiFi is set: the box is on its own hotspot. Set your WiFi under Network and passwords, then restart.');
- if(!NET.ota)w.push('No update password: firmware updates over WiFi are off until you set one under Network and passwords.');
- if(NET.apdefault)w.push('The hotspot still has the default password (adc-setup): set your own under Network and passwords.');
- const k=$('setup');k.textContent='';w.forEach(t=>{const d=document.createElement('div');d.textContent=t;d.style.margin='4px 0';k.appendChild(d)});
- k.style.display=w.length?'':'none';
-}
-$('nshow').onchange=e=>$('nf').querySelectorAll('input[name=pass],input[name=pass2],input[name=ap],input[name=ota],input[name=link],input[name=cur]').forEach(i=>i.type=e.target.checked?'text':'password');
-$('scan').onclick=async()=>{
- const t=$('scant');t.textContent='Looking…';let again=1;
- for(let i=0;i<20;i++){
-  let r;try{r=await (await fetch('/api/scan'+(again?'?again=1':''))).json();}catch(e){break;}
-  again=0;
-  if(!r.busy){
-   $('nets').innerHTML=r.nets.map(n=>'<option value="'+n.s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')+'">'+n.r+' dBm</option>').join('');
-   t.textContent=r.nets.length?r.nets.length+' found: tap a name box to pick one.':'None found.';return;}
-  await new Promise(z=>setTimeout(z,1000));
+function bits(){   // the parts of the everyday and strap screens that follow the readings
+ if(cur==='home'){
+  const [k,h,p]=say(),a=used(),off=gone(),m=a.some(c=>c.ovr>=0),off2=off||!S||S.state==='WAIT';
+  return {top:`<div class="brand">${DROP}<span>${esc(S?S.name:'Dew controller')}</span></div><button type="button" class="ib set" data-go="options" aria-label="Settings">${GEAR}</button>`,
+   air:air(),say:`<div class="status ${k}"><h2>${esc(h)}</h2><p>${esc(p)}</p></div>`,
+   list:(a.length?`<div class="rows">${a.map(c=>`<button type="button" class="r strap" data-go="strap${c.i}" ${off2?'disabled style="opacity:.45"':''}><div><b>${esc(c.name)}</b><small>${how(c)}</small><div class="heat"><i style="width:${c.duty}%"></i></div></div><span class="pw">${Math.round(c.duty)}%</span>${CH}</button>`).join('')}</div>`:'')
+    +(N&&N.apdefault&&!off?`<div class="rows">${go('Choose a WiFi password','The box’s own WiFi still has the one it came with','wifi')}</div>`:'')+others(),
+   act:off?btn('main','Try again','data-do="retry"'):off2||!a.length?'':m?btn('main','Back to automatic','data-all="-1"'):`<div class="two">${btn('','Full heat now','data-all="100"')}${btn('',a.length>1?'Straps off':'Strap off','data-all="0"')}</div>`};
  }
- t.textContent='No answer: try again.';
-};
-$('rerun').onclick=async()=>{
- if(!confirm('Go back to the setup page? Your settings stay until you save it.'))return;
- const r=await post('/api/rerun',{cur:$('nf').elements.cur.value});
- if(r.ok)location.href='/';else $('nsaved').textContent=await r.text();
-};
-$('nf').onsubmit=async e=>{
- e.preventDefault();const d={};
- new FormData($('nf')).forEach((v,k)=>{if(v!==''||k==='ssid'||k==='ssid2')d[k]=v;});
- const r=await post('/api/net',d);
- $('nsaved').textContent=r.ok?'Saved: restart the box to use them':await r.text();
- $('nsaved').classList.toggle('bad',!r.ok);
- if(r.ok){$('nf').querySelectorAll('input[name=pass],input[name=pass2],input[name=ap],input[name=ota],input[name=link],input[name=cur]').forEach(i=>i.value='');loadNet();}
-};
-async function loadSettings(){
- const s=await (await fetch('/api/settings')).json();
- SHARE=s.role!=='standalone';showShare();$('hsn').textContent=s.hotspot?'('+s.hotspot+')':'';if(NET.ssid!==undefined)loadNet();
- let h=`<label>Box name <input type="text" name="name" value="${s.name}"></label>
- <label>Sensor fault: fixed %${num('fallback',s.fallback,5,0,100)}</label>
- <label>Air temp correction (°C, minus if it reads warm)${num('toff',s.toff,0.1,-10,10)}</label>
- <label>Channels in use <select name="nch">`+[1,2,3].filter(n=>n<=Math.max(2,s.nch)&&n<=s.maxch).map(n=>`<option value="${n}" ${s.nch===n?'selected':''}>${n}</option>`).join('')+`</select></label>
- ${s.nch!==s.nchnow?'<p class="mut" style="color:var(--warn)">Restart the box to change the number of channels.</p>':''}
- `+(SHARE?`<label>Role <select name="role">`+['standalone','master','remote'].map(r=>`<option value="${r}" ${s.role===r?'selected':''}>${r[0].toUpperCase()+r.slice(1)}</option>`).join('')+`</select></label>
- <label>Master's box name (remote) <input type="text" name="master" value="${s.master}" placeholder="any"></label>
- <p class="mut">Master: shares its readings with remote boxes. Remote: uses the master's readings, and its own sensor if the master goes quiet for a minute. Role takes effect after a restart.</p>`:'');
- s.ch.forEach((c,i)=>{h+=`<h3>Channel ${i+1}</h3>
- <label>Name <input type="text" name="c${i}name" value="${c.name}"></label>
- <label>Enabled <input type="checkbox" name="c${i}en" ${c.en?'checked':''}></label>
- <label>Off when spread above (°C)${num('c'+i+'off',c.off,0.5,1,20)}</label>
- <label>Full when spread below (°C)${num('c'+i+'full',c.full,0.5,0,19.5)}</label>
- <label>Max %${num('c'+i+'max',c.max,5,0,100)}</label>
- <label>Trickle %${num('c'+i+'trk',c.trk,1,0,100)}</label>
- <label>Trickle when RH above %${num('c'+i+'trh',c.trh,1,50,100)}</label>
-`+(c.pin===false?'<p class="mut">No strap probe input on this channel.</p>':`
- <label>Strap probe fitted <input type="checkbox" name="c${i}prb" ${c.prb?'checked':''}></label>
- <p class="mut">With a strap probe fitted:</p>
- <label>Off when strap is above dew point by (°C)${num('c'+i+'pof',c.pof,0.5,1,20)}</label>
- <label>Full when strap is above dew point by (°C)${num('c'+i+'pfu',c.pfu,0.5,0,19.5)}</label>
- <label>Overheat cut-out (°C)${num('c'+i+'tmx',c.tmx,1,20,60)}</label>`);});
- h+=`<p class="row"><button type="submit">Save</button><span class="mut" id="saved"></span></p>
- <p class="mut">Manual buttons reset to Auto on restart. A new box name takes effect after a restart.</p>
- <p class="row"><button type="button" id="rb">Restart box</button></p>`;
- $('f').innerHTML=h;
- $('rb').onclick=async()=>{if(confirm('Restart the box?')){await post('/api/restart',{});$('saved').textContent='Restarting...';}};
+ const i=+cur[5],c=S&&S.ch[i];if(!c)return {};
+ return {big:`<b>${Math.round(c.duty)}%</b><p>${gone()?'Can’t reach the box':how(c)}</p>`+(c.prb&&c.st!=null?`<p>Strap ${f1(c.st)}${S.dp==null?'':', '+f1(Math.abs(c.st-S.dp))+(c.st<S.dp?' below':' above')+' the dew point'}</p>`:''),
+  seg:[['Auto',-1],['Off',0],['25%',25],['50%',50],['Full',100]].map(([t,o])=>`<button type="button" data-ch="${i}" data-o="${o}" aria-pressed="${c.ovr===o}">${t}</button>`).join(''),
+  note:c.ovr<0?'Automatic: the heat follows the air. Anything else stays until you pick Auto or the box restarts.':'Stays like this until you pick Auto or the box restarts.'};
 }
-$('f').onsubmit=async e=>{
- e.preventDefault();const d={};
- new FormData($('f')).forEach((v,k)=>d[k]=v);
- $('f').querySelectorAll('input[type=checkbox]').forEach(c=>d[c.name]=c.checked?'1':'0');
- const r=await post('/api/settings',d);
- await loadSettings();$('saved').textContent=r.ok?'Saved':'Save failed';poll();
+const live=()=>cur==='home'||/^strap\d$/.test(cur);
+function tick(){   // only touches what changed, and never under a finger
+ if(!live()||down)return;
+ const b=bits();for(const k in b){const e=$('#'+k);if(e&&e._h!==b[k]){e._h=b[k];e.innerHTML=b[k];}}
+}
+
+// ---- Rows for the settings screens ----
+const back=(t,to)=>`<div class="top"><button type="button" class="ib bk" data-go="${to}" aria-label="Back">${BACK}</button><h1>${esc(t)}</h1></div>`;
+const go=(b,s,to,v='')=>`<button type="button" class="r" data-go="${to}"><div><b>${b}</b>${s?`<small>${s}</small>`:''}</div>${v?`<span class="v">${v}</span>`:''}${CH}</button>`;
+const lab=(b,s,x)=>`<label class="r"><div><b>${b}</b>${s?`<small>${s}</small>`:''}</div>${x}</label>`;
+const sw=(b,s,n,on)=>lab(b,s,`<input type="checkbox" class="sw" name="${n}" ${on?'checked':''}>`);
+const num=(b,s,n,v,u,step,lo,hi)=>lab(b,s,`<span class="n"><input type="number" name="${n}" value="${v}" step="${step}" min="${lo}" max="${hi}" required><i>${u}</i></span>`);
+const txt=(b,s,n,v,x='')=>lab(b,s,`<input type="text" name="${n}" value="${esc(v)}" autocomplete="off" autocapitalize="none" spellcheck="false" ${x}>`);
+const pw=(b,s,n,p='')=>lab(b,s,`<input type="password" name="${n}" placeholder="${p}" autocomplete="new-password" maxlength="64">`);
+const act=(b,s,t,x='')=>`<div class="r"><div><b>${b}</b>${s?`<small>${s}</small>`:''}</div>${t?`<button type="button" class="mini" ${x}>${t}</button>`:''}</div>`;
+const grp=(c,a)=>(c?`<h2 class="cap">${c}</h2>`:'')+`<div class="rows">${a.filter(Boolean).join('')}</div>`;
+const form=(k,h,t='Save')=>`<form data-f="${k}" style="display:contents">${h}<p class="err" role="alert"></p><div class="act"><button class="b main">${t}</button></div></form>`;
+const curpw=()=>N.ota?pw('Update password','The one you have now, needed to save','cur'):'';
+const share=()=>C.role!=='standalone';   // sharing readings between boxes: hidden unless this box has a role
+const nm=i=>esc(C.ch[i].name);
+
+const T={
+ home:()=>`<div class="top" id="top"></div><div class="cols"><div id="air"></div><div><div id="say" aria-live="polite"></div><div id="list"></div></div></div><div class="act" id="act"></div>`,
+ options:()=>back('Settings','home')
+  +(changed||C.nch!==C.nchnow?grp('',[go('Restart to finish','Your changes start after a restart','restart')]):'')
+  +grp('',[lab('Night view','Red, to protect your night vision',`<input type="checkbox" class="sw" data-night ${R.dataset.view==='night'?'checked':''}>`)])
+  +grp('Straps',[...C.ch.map((c,i)=>go(nm(i),'','sets'+i,c.en?'Up to '+c.max+'%':'Not in use')),
+   C.maxch>1?lab('Straps on this box','',`<select data-nch>${[1,2,3].filter(n=>n<=Math.max(2,C.nch)&&n<=C.maxch).map(n=>`<option ${n===C.nch?'selected':''}>${n}</option>`).join('')}</select>`):''])
+  +grp('This box',[go('WiFi','','wifi',N.on?esc(N.on):N.ssid||N.ssid2?'Its own, for now':'Its own'),go('Sensor','','sensor',!S?'':S.state==='FALLBACK'?'Not working':S.state==='WAIT'?'Starting':'Working'),
+   go('Name and updates','','box',N.ota?'':'Updates off'),go('Advanced','Strap probes, details and restart','adv')])
+  +grp('Help',[go('Set up again','After moving it to another scope or WiFi','again')]),
+ wifi:()=>back('WiFi','options')
+  +grp('Home',[act(N.ssid?esc(N.ssid):'Not set',N.ssid?(N.on===N.ssid?'Joined. Signal: '+(S?signal(S.rssi).toLowerCase():'–'):'Not joined now'):'The box is on its own WiFi',N.ssid?'Change':'Choose','data-go="pick1"')])
+  +grp('Second network',[act(N.ssid2?esc(N.ssid2):'Not set',N.ssid2&&N.on===N.ssid2?'Joined now':'Such as a garden or observatory. The box joins the stronger one.',N.ssid2?'Change':'Choose','data-go="pick2"')])
+  +form('ap',grp('The box’s own WiFi',[act(esc(C.hotspot),'Starts by itself when neither is in range, such as in the field'),pw('New password','At least 8 characters','ap',N.apdefault?'adc-setup':'saved'),curpw()])),
+ pick:w=>back(w===1?'Home WiFi':'Second network','wifi')+grp('Choose a network',['<div id="nets"></div>'])
+  +`<div class="act">${btn('','Look again','data-do="scan"')}${btn('','Type its name','data-do="other"')}${(w===1?N.ssid:N.ssid2)?btn('quiet','Forget '+esc(w===1?N.ssid:N.ssid2),'data-go="forget"'):''}</div>`,
+ join:()=>back(PK.s||'Other network','pick'+PK.w)+form('join',grp('',[PK.s?'':txt('Name','','ssid','','maxlength="32" required'),isOpen(PK.s)?act('No password needed',''):pw('Password','','pass',PK.s&&PK.s===(PK.w===1?N.ssid:N.ssid2)?'saved':''),curpw()])),
+ forget:()=>{const s=PK.w===1?N.ssid:N.ssid2;return back('Forget network','pick'+PK.w)+`<div class="lead"><h2>Forget ${esc(s)}?</h2><p>The box won’t join it again${(PK.w===1?N.ssid2:N.ssid)?'.':'. It will run its own WiFi instead.'}</p></div>`+form('forget',N.ota?grp('',[curpw()]):'','Forget it');},
+ sensor:()=>back('Sensor','options')+form('set',grp('Readings',[act(esc(S&&S.sensor&&S.state!=='FALLBACK'?S.sensor:'No sensor found'),S&&S.t!=null?`Air ${f1(S.t)}, humidity ${Math.round(S.rh)}%`:'No reading'),num('Air temperature correction','Minus if it reads warm. Compare with a thermometer in the shade.','toff',C.toff,'°C',.1,-10,10)])
+  +grp('If the sensor fails',[num('Fixed heat','Keeps the optics clear until you can fix it','fallback',C.fallback,'%',5,0,100)])),
+ box:()=>back('Name and updates','options')+form('box',grp('',[txt('Box name','Its address is this name and .local','name',C.name,'maxlength="24" required')])
+  +grp('Updates over WiFi',[N.ota?pw('Update password','The one you have now, only needed to change it','cur'):'',pw(N.ota?'New update password':'Update password',N.ota?'':'Updates over WiFi are off until you set one. It also protects the WiFi settings.','ota',N.ota?'saved':'not set'),
+   share()?pw('Link key','The same on every box that shares readings','link',N.link?'saved':'update password'):''])),
+ adv:()=>back('Advanced','options')
+  +(C.ch.some(c=>c.pin!==false)?grp('Strap probes',C.ch.map((c,i)=>c.pin===false?'':go(nm(i)+' probe','','probe'+i,c.prb?'Fitted':'None'))):'')
+  +(share()?form('role',grp('Sharing readings',[lab('This box','',`<select name="role" class="wide">${[['standalone','On its own'],['master','Main box'],['remote','Uses another’s']].map(([v,t])=>`<option value="${v}" ${C.role===v?'selected':''}>${t}</option>`).join('')}</select>`),txt('Main box’s name','For a box that uses another’s','master',C.master,'placeholder="any"')])):'')
+  +(S?grp('Details',[['Firmware',S.fw],['Address',C.name+'.local'],['IP address',S.ip],S.wifi==='AP'?0:['Signal',S.rssi+' dBm'],S.p==null?0:['Pressure',S.p.toFixed(0)+' hPa'],S.vin==null?0:['Supply',S.vin.toFixed(1)+' V'],['Running for',Math.floor(S.uptime/3600)+' h '+Math.floor(S.uptime%3600/60)+' min']].filter(Boolean).map(([a,b])=>`<div class="r"><div><b>${a}</b></div><span class="v">${esc(b)}</span></div>`)):'')
+  +grp('',[go('Restart the box','Straps go off for a few seconds','restart')]),
+ restart:()=>back('Restart','options')+`<div class="lead"><h2>${changed||C.nch!==C.nchnow?'Saved. Restart to use it?':'Restart the box?'}</h2><p>The straps go off for a few seconds, then carry on by themselves. ${changed==='wifi'?'Your phone needs to be on the same WiFi to open this page again.':''}</p></div><p class="err" role="alert"></p><div class="act">${btn('main','Restart the box','data-do="restart"')}${btn('quiet','Later','data-go="options"')}</div>`,
+ again:()=>back('Set up again','options')+`<div class="lead"><h2>Go through set-up again?</h2><p>It asks for the name, WiFi, passwords and straps. Your settings stay as they are until you save it.</p></div>`+form('again',N.ota?grp('',[pw('Update password','The one you have now','cur')]):'','Start set-up')
 };
-function setNight(on){document.body.classList.toggle('night',on);try{localStorage.setItem('night',on?'1':'0');}catch(e){}}
-$('night').onclick=()=>setNight(!document.body.classList.contains('night'));
-try{setNight(localStorage.getItem('night')==='1');}catch(e){}
-loadSettings();loadNet();poll();setInterval(poll,5000);
+const strap=i=>back(C.ch[i].name,'home')+`<div class="big" id="big" aria-live="polite"></div><div class="seg" id="seg" role="group" aria-label="Heat"></div><p class="note" id="note"></p>${grp('',[go('Heat settings','Limit, when it starts, gentle warmth','sets'+i)])}`;
+const sets=i=>{const c=C.ch[i],k='c'+i;return back(c.name,'options')+form('set',grp('',[txt('Name','',k+'name',c.name,'maxlength="16" required'),sw('In use','',k+'en',c.en),num('Most heat','40 suits a primary mirror, 100 most others',k+'max',c.max,'%',5,0,100)])
+ +(c.prb?'':grp('How near dew',[num('Start warming','This far above the dew point',k+'off',c.off,'°C',.5,1,20),num('Full heat','This close to the dew point',k+'full',c.full,'°C',.5,0,19.5)]))
+ +grp('Gentle warmth',[num('Least heat','Keeps the optics just above the air. 0 for none.',k+'trk',c.trk,'%',1,0,100),num('When humidity is over','',k+'trh',c.trh,'%',1,50,100)]))
+ +(c.prb?`<p class="note">This strap has a probe, so when it starts is set under Advanced.</p>`:'');};
+const probe=i=>{const c=C.ch[i],k='c'+i;return back(c.name+' probe','adv')+form('set',grp('',[sw('Probe fitted','Only if a temperature probe is wired to this strap',k+'prb',c.prb)])
+ +grp('With a probe',[num('Start warming','Strap this far above the dew point',k+'pof',c.pof,'°C',.5,1,20),num('Full heat','Strap this close to the dew point',k+'pfu',c.pfu,'°C',.5,0,19.5),num('Turn off if hotter than','',k+'tmx',c.tmx,'°C',1,20,60)]));};
+
+// ---- Moving about ----
+function paint(){
+ let m;app.className='';
+ if(cur!=='home'&&(!C||!N))cur='home';   // not loaded yet
+ if((m=/^(strap|sets|probe)(\d)$/.exec(cur))&&C.ch[+m[2]]){app.innerHTML=({strap,sets,probe})[m[1]](+m[2]);}
+ else if(m=/^pick([12])$/.exec(cur)){PK.w=+m[1];app.innerHTML=T.pick(PK.w);scan();}
+ else{if(!T[cur]||cur==='pick')cur='home';app.className=cur==='home'?'home':'';app.innerHTML=T[cur]();}
+ tick();
+}
+function show(n){cur=n;paint();scrollTo(0,0);if(location.hash.slice(1)!==n)history.pushState(null,'','#'+n);}
+onpopstate=()=>{cur=location.hash.slice(1)||'home';paint();};
+const oops=t=>{const e=$('.err');if(e)e.textContent=t;};
+async function load(){C=await get('/api/settings');N=await get('/api/net');}
+async function poll(){
+ try{const s=await get('/api/status');S=s;miss=0;document.title=s.name;if(!C||!N){await load();if(cur==='home'&&!booted)start();}}
+ catch(e){miss++;}
+ tick();
+}
+let booted=false;
+function start(){booted=true;const h=location.hash.slice(1);if(h&&h!=='home'&&h!=='join'&&h!=='forget'){cur=h;paint();}}
+async function restart(){
+ const e=await send('/api/restart',{x:1});if(e)return oops(e);
+ const name=C.name,w=changed==='wifi',moved=location.hostname.endsWith('.local')&&location.hostname!==name+'.local';
+ app.innerHTML=`<div class="top"><div class="brand">${DROP}<span>${esc(name)}</span></div></div><div class="lead"><h2>Restarting</h2><p>${w?'If this page doesn’t come back, put your phone on the box’s WiFi and open ':moved?'The box has a new address: ':'This page comes back by itself in about 20 seconds. Its address is '}<a href="http://${esc(name)}.local/">${esc(name)}.local</a>.</p></div>`;
+ cur='-';changed='';await wait(6000);
+ for(let i=0;i<40;i++){try{S=await get('/api/status');await load();miss=0;show('home');return;}catch(e){await wait(2000);}}
+ cur='home';miss=2;paint();
+}
+const SAVE={   // each form's save: '' when it worked
+ async set(d,f){
+  f.querySelectorAll('input[type=checkbox]').forEach(c=>d[c.name]=c.checked?'1':'0');
+  return send('/api/settings',d);},
+ async role(d){const e=await send('/api/settings',d);if(!e)changed='role';return e;},
+ async box(d){
+  const n={};['ota','link','cur'].forEach(k=>{if(d[k])n[k]=d[k];});
+  if(n.ota||n.link){const e=await send('/api/net',n);if(e)return e;changed=changed||'net';}
+  if(!cleanName(d.name))return 'Give the box a name.';
+  const was=C.name,e=await send('/api/settings',{name:d.name});if(!e&&cleanName(d.name)!==was)changed=changed||'name';return e;},
+ async ap(d){
+  if(!d.ap)return 'Type a new password first.';if(d.ap.length<8)return 'It needs at least 8 characters.';
+  const e=await send('/api/net',{ap:d.ap,cur:d.cur||''});if(!e)changed=changed||'net';return e;},
+ async join(d){
+  const s=(PK.s||d.ssid||'').trim(),k=PK.w===1?'':'2',was=PK.w===1?N.ssid:N.ssid2;if(!s)return 'Type its name.';
+  if(!d.pass&&!isOpen(s)&&!(PK.s&&s===was))return 'Type its password.';
+  if(!d.pass&&s!==was){const e=await send('/api/net',{['ssid'+k]:'',cur:d.cur||''});if(e)return e;}   // drops the old network's password
+  const o={['ssid'+k]:s,cur:d.cur||''};if(d.pass)o['pass'+k]=d.pass;
+  const e=await send('/api/net',o);if(!e)changed='wifi';return e;},
+ async forget(d){const e=await send('/api/net',{[PK.w===1?'ssid':'ssid2']:'',cur:d.cur||''});if(!e)changed='wifi';return e;},
+ async again(d){const e=await send('/api/rerun',{cur:d.cur||''});if(!e)location.replace('/');return e;}
+};
+app.addEventListener('submit',async e=>{
+ e.preventDefault();const f=e.target,b=f.querySelector('.b.main'),k=f.dataset.f,d={},err=f.querySelector('.err');
+ new FormData(f).forEach((v,n)=>d[n]=v);err.textContent='';b.disabled=true;
+ const was=changed,r=await SAVE[k](d,f);b.disabled=false;
+ if(r){err.textContent=r;err.scrollIntoView({block:'center'});return;}
+ if(k==='again')return;
+ try{await load();}catch(x){}
+ if(changed&&(changed!==was||k!=='set')&&(k!=='box'||changed!==was)){show('restart');return;}
+ toast('Saved');paint();poll();
+});
+app.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.go)return show(d.go);
+ if(d.net){PK.s=NETS[+d.net].s;return show('join');}
+ if(d.all||d.o){
+  const l=d.all?used().map(c=>c.i):[+d.ch],p=+(d.all||d.o);let bad='';
+  for(const i of l){const r=await send('/api/override',{ch:i,pct:p});if(r)bad=r;else if(S)S.ch[i].ovr=p;}
+  if(bad)toast(bad);return poll();
+ }
+ if(d.do==='retry'){b.disabled=true;await poll();b.disabled=false;}
+ if(d.do==='scan')scan(true);
+ if(d.do==='other'){PK.s='';show('join');}
+ if(d.do==='restart'){b.disabled=true;await restart();b.disabled=false;}
+});
+app.addEventListener('change',async e=>{
+ const t=e.target,d=t.dataset;
+ if('night' in d){R.dataset.view=t.checked?'night':'';try{localStorage.setItem('night',t.checked?'1':'0');}catch(x){}}
+ if('nch' in d){const r=await send('/api/settings',{nch:t.value});if(r){toast(r);return;}try{await load();}catch(x){}if(C.nch!==C.nchnow)show('restart');else paint();}
+});
+addEventListener('pointerdown',()=>down=true);['pointerup','pointercancel'].forEach(n=>addEventListener(n,()=>setTimeout(()=>{down=false;tick();},60)));
+try{if(localStorage.getItem('night')==='1')R.dataset.view='night';}catch(e){}
+paint();(async()=>{for(;;){if(cur!=='-')await poll();await wait(5000);}})();
 </script></body></html>)HTML";

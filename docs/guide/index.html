@@ -375,7 +375,7 @@ footer{margin-top:64px}@media(max-width:640px){footer{margin-top:48px}}
   </div>
   <p class="mut">The box needs a case: it spends all night on the scope in dew, so bare boards would short or corrode, and the sensor needs its hood. Print one of ours, or make your own. Whatever you use, these matter:</p>
   <ul class="tips mut">
-   <li><b>Sensor outside the box.</b> The ESP32 and the buck warm the air inside, so mount the sensor outside, ideally a few cm away. If it still reads warm, use <b>Air temp correction</b> in Settings. (A sensor hood against the ESP32's wall read 2–5 °C high on an RC6, more in still air.)</li>
+   <li><b>Sensor outside the box.</b> The ESP32 and the buck warm the air inside, so mount the sensor outside, ideally a few cm away. If it still reads warm, use <b>Air temperature correction</b> in Settings. (A sensor hood against the ESP32's wall read 2–5 °C high on an RC6, more in still air.)</li>
    <li><b>Cables out of the side that faces down</b> while imaging, with a small drain hole there, so dew runs out rather than in.</li>
    <li><b>Plastic, not metal</b>, so the WiFi gets out. Keep the ESP32's antenna end clear of the buck and the wiring.</li>
    <li><b>A way to reach the ESP32's USB port</b>, for the first install and for recovery.</li>
@@ -422,26 +422,26 @@ footer{margin-top:64px}@media(max-width:640px){footer{margin-top:48px}}
  <div class="stephead"><span class="stepno">7</span><h2 id="setuph">Setup and settings</h2></div>
   <p class="forline"><span class="fortag">Your build</span><b class="forwhat"></b><a href="#yours">Change</a></p>
   <p class="mut">A new box sets itself up from your phone, then you fine-tune each strap from its own web page. The starting points for your straps are highlighted below.</p>
- <p><b>First time:</b> a new box runs its own hotspot, <b>ADC-</b> and the box name (such as <b>ADC-newt</b>; a name starting with adc, like adc-rc6, is used as it is), password <b>adc-setup</b>. Join it on your phone and the setup page opens by itself (or go to <code>http://192.168.4.1</code>). It asks for the box name, your home Wi-Fi, your own hotspot and update passwords, and what each strap is on, then, when you tap <b>Restart the box</b>, joins your Wi-Fi.</p>
- <p><b>After that:</b> open <code>http://&lt;box name&gt;.local</code> (such as <code>http://adc-rc6.local</code>), or its IP address. A second Wi-Fi network is optional, such as a garden or observatory network: the box joins whichever it can see, and <b>Find networks</b> lists the names so you needn't type them. Without either (none found within 20 seconds of power-up) the box starts its hotspot again, with your hotspot password: join it and open <code>http://192.168.4.1</code>. Under Settings, fine-tune each strap and save. <b>Run setup again</b>, under Network and passwords, brings the setup page back.</p>
- <div class="scroll"><table class="stack"><thead><tr><th>Strap on</th><th>Max power</th><th>Trickle</th><th>Why</th></tr></thead><tbody>
-  <tr><td>Refractor objective</td><td>100%</td><td>10% above 50% RH</td><td>Keeps the lens a touch above air temperature all night</td></tr>
-  <tr><td>RC or SCT secondary</td><td>100%</td><td>10% above 50% RH</td><td>Small, exposed, dews first</td></tr>
+ <p><b>First time:</b> a new box runs its own hotspot, <b>ADC-</b> and the box name (such as <b>ADC-newt</b>; a name starting with adc, like adc-rc6, is used as it is), password <b>adc-setup</b>. Join it on your phone and the setup page opens by itself (or go to <code>http://192.168.4.1</code>). It asks for the box name, your home Wi-Fi, your own hotspot and update passwords, and what each strap is on. Tap <b>Save</b>, then <b>Restart the box</b>, and it joins your Wi-Fi.</p>
+ <p><b>After that:</b> open <code>http://&lt;box name&gt;.local</code> (such as <code>http://adc-rc6.local</code>), or its IP address. A second Wi-Fi network is optional, such as a garden or observatory network: the box joins whichever it can see. Add it under Settings, <b>WiFi</b>. Without either (none found within 20 seconds of power-up) the box starts its hotspot again, with your hotspot password: join it and open <code>http://192.168.4.1</code>. Under Settings, tap a strap to fine-tune it. <b>Set up again</b>, also under Settings, brings the setup page back.</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Strap on</th><th>Most heat</th><th>Gentle warmth</th><th>Why</th></tr></thead><tbody>
+  <tr><td>Refractor objective</td><td>100%</td><td>10% above 50% humidity</td><td>Keeps the lens a touch above air temperature all night</td></tr>
+  <tr><td>RC or SCT secondary</td><td>100%</td><td>10% above 50% humidity</td><td>Small, exposed, dews first</td></tr>
   <tr><td>RC or SCT primary</td><td>40%</td><td>none</td><td>More heat here causes tube currents that soften stars</td></tr>
-  <tr><td>Guide scope, finder</td><td>100%</td><td>10% above 50% RH</td><td>A dewed guide scope loses its star</td></tr>
-  <tr><td>Camera lens</td><td>50–100%</td><td>10% above 50% RH</td><td>Depends on the strap's wattage</td></tr>
+  <tr><td>Guide scope, finder</td><td>100%</td><td>10% above 50% humidity</td><td>A dewed guide scope loses its star</td></tr>
+  <tr><td>Camera lens</td><td>50–100%</td><td>10% above 50% humidity</td><td>Depends on the strap's wattage</td></tr>
  </tbody></table></div>
- <p class="small">Defaults for every channel: off at 7 °C spread, full at 2 °C, 50% fallback if the sensor fails. Still dewing? Start earlier (off at 9 °C) or raise the trickle. Stars softening? Lower that channel's max.</p>
+ <p class="small">Every strap starts warming 7 °C above the dew point and reaches full heat at 2 °C; if the sensor fails it runs at a fixed 50%. Still dewing? Set <b>Start warming</b> to 9 °C, or raise <b>Least heat</b>. Stars softening? Lower that strap's <b>Most heat</b>.</p>
  <h3>N.I.N.A. and ASCOM</h3>
  <p class="mut">The box speaks ASCOM Alpaca: N.I.N.A. finds the box on the network with no driver. Under <b>Switch</b>, each channel's power (0–100%) and auto; under <b>Weather</b>, temperature, humidity and dew point. Not saved: a restart returns to auto. The ASIAIR doesn't use ASCOM.</p>
  <h3>Mounting</h3>
- <p class="mut">Box on the tube or top rail near the straps. Sensor outside the box, away from the straps and the ESP32's warmth, under a hood open at the bottom (see <a href="#case">Case</a>). Near the ESP32 it reads 2–5 °C high: the dew point stays right, but set <b>Air temp correction</b> (minus, towards the safe side) against a shaded thermometer outdoors. Conformal-coat the boards if you can.</p>
+ <p class="mut">Box on the tube or top rail near the straps. Sensor outside the box, away from the straps and the ESP32's warmth, under a hood open at the bottom (see <a href="#case">Case</a>). Near the ESP32 it reads 2–5 °C high: the dew point stays right, but set <b>Air temperature correction</b> (minus, towards the safe side) against a shaded thermometer outdoors. Conformal-coat the boards if you can.</p>
 </div></section>
 
 <section id="trouble" class="step"><div class="wrap">
  <h2>Troubleshooting</h2>
  <div class="scroll"><table class="stack"><thead><tr><th>You see</th><th>Likely cause</th></tr></thead><tbody>
-  <tr><td>FALLBACK, no readings</td><td>Sensor not found. Open <code>/api/i2c</code> on the box: an SHT31 lists 0x44, a BME280 0x76 or 0x77. Nothing listed: SDA and SCL swapped, a header pushed in but not soldered, or no 3V3.</td></tr>
+  <tr><td>“Sensor not working”</td><td>Sensor not found. Open <code>/api/i2c</code> on the box: an SHT31 lists 0x44, a BME280 0x76 or 0x77. Nothing listed: SDA and SCL swapped, a header pushed in but not soldered, or no 3V3.</td></tr>
   <tr><td>Straps on in dry weather</td><td>Humidity reads high: salt-test the sensor.</td></tr>
   <tr><td>Strap only gently warm at 100%</td><td>Module + not on 12V, or a USB strap on a weak port. Over 0.1V across LOAD and − means the module isn't fully on.</td></tr>
   <tr><td>Strap hot even on Off</td><td>Strap negative on − or GND instead of LOAD.</td></tr>

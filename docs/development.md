@@ -13,6 +13,8 @@ a box, see the [build guide](guide/build-guide.md) and [user guide](guide/user-g
 | `firmware/adc/alpaca.ino` | ASCOM Alpaca: discovery and the Switch and ObservingConditions devices |
 | `firmware/adc/improv.ino` | Serial commands from the install page (`ADCSET`, `ADCINFO`) and Improv WiFi over USB |
 | `firmware/adc/web_page.h` | The phone page, served at `/` once set up |
+| `firmware/adc/page_head.h` | The start of both pages: their look and shared helpers |
+| `tools/page_preview.py` | Serves both pages on a computer with pretend readings, to work on them without a box |
 | `firmware/adc/setup_page.h` | The first-time setup page, served at `/` until set up |
 | `firmware/adc/secrets.example.h` | Optional build-time defaults (copy to `secrets.h`, which git ignores) |
 
@@ -62,7 +64,7 @@ core at 80 MHz is too slow for the WiFi password handshake (it timed out every t
   hotspot, **ADC-** and the box name (just the name if it already starts with "adc"; page at http://192.168.4.1), password `adc-setup` until changed.
 - **Two networks (2.12.0):** a second WiFi can be saved (such as a garden or observatory network). With two
   saved, the box scans at boot and joins the stronger one it can see; if that fails it tries the other.
-  **Find networks** on the page fills a pick list for either name.
+  The page lists the networks the box can see for either one.
 - **WiFi lost (2.12.0):** after a short drop the WiFi rejoins by itself. If it's gone for 2 minutes the box
   tries the other saved network, then the same one, then starts its hotspot.
 - **Back from the hotspot (2.12.0):** on the hotspot, every 3 minutes and only while nobody is joined to it,
@@ -74,7 +76,7 @@ core at 80 MHz is too slow for the WiFi password handshake (it timed out every t
   the hotspot on a phone opens the setup page. It asks for the box name, home WiFi (from a scan), a hotspot
   password (required while it's `adc-setup`), an update password, and what each strap is on; then it saves,
   shows the steps to reach the box's page, and restarts when **Restart the box** is tapped (or after 3 minutes). If the box can't join that WiFi, setup comes back on the hotspot saying so.
-  **Run setup again** on the phone page brings it back.
+  **Set up again** on the phone page brings it back.
 - Settings are saved on the board (Preferences): namespace `dew` for the box and strap settings, `net` for
   WiFi, passwords and whether setup is done. Passwords are never sent back by the page or API.
 - **Updates over WiFi** (ArduinoOTA) are off until an update password is set. Once it's set, changing the
@@ -156,7 +158,7 @@ tools/publish_site.sh      # maintainer: copies docs/home and docs/guide into th
 `build_release.sh` refuses to build if a value from `secrets.h` or a home folder path turns up in the sources
 or the images.
 
-**Built with (release 2.12.0):** Arduino ESP32 core (esp32 by Espressif) 3.3.2, Adafruit BME280 Library
+**Built with (release 2.13.0):** Arduino ESP32 core (esp32 by Espressif) 3.3.2, Adafruit BME280 Library
 2.3.0, Adafruit Unified Sensor 1.1.15 and Adafruit BusIO 1.17.4, through the arduino-cli 1.6.0 that comes
 with the Arduino IDE. Install these versions to rebuild the same images. Update this line with each
 release. Their licences: [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md).
