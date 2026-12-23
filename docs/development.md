@@ -71,6 +71,9 @@ core at 80 MHz is too slow for the WiFi password handshake (it timed out every t
   the box scans for its saved networks and rejoins one that's in range. After a failed join (such as a wrong
   password) it looks less often (up to every 30 minutes), so the hotspot stays up to fix it. Before 2.12.0 a
   box on its hotspot stayed there until restarted.
+- **WiFi over USB (2.14.0):** the install page (`docs/guide/wifi-usb.js`) sets the WiFi with Improv serial
+  (`improv.ino`). The box tries it: joined, it saves and restarts; wrong password, nothing is saved and it goes back
+  to how it was; not in range, it's saved for later. The setup page then opens at the box's address and skips the WiFi step.
 - **First-time setup:** until setup is done, the hotspot is a captive portal. A DNS server answers every
   name with 192.168.4.1 and unknown addresses (the phones' "am I online?" checks) redirect there, so joining
   the hotspot on a phone opens the setup page. It asks for the box name, home WiFi (from a scan), a hotspot

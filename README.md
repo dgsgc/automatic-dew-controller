@@ -29,8 +29,8 @@ doing one job.
 - **Safe when things go wrong:** straps stay off until the first good reading; if the sensor fails they run
   at a fixed fallback power, never off and never full. A wet SHT31 is dried with its own heater.
 - **Installs from your browser:** plug the bare ESP32 into a computer, open the build guide in Chrome or
-  Edge and install. A new box then sets itself up from your phone: join its WiFi and its setup page opens
-  by itself.
+  Edge and install. The page sets the box's WiFi over the same cable, then you finish on your phone at
+  the box's address (or join the box's own WiFi, and its setup page opens by itself).
 
 ## Build one
 

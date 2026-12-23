@@ -3,6 +3,7 @@
 
   tools/page_preview.py            the phone page, at http://localhost:8768
   tools/page_preview.py --setup    the first-time setup page
+  tools/page_preview.py --setup --joined    the same, with its WiFi already set over USB
 
 Change what the pretend box is doing by opening /mock?is=NAME, where NAME is one of
 damp, dry, trickle, close, wait, drying, hold, fallback, hot, gone, remote, master.
@@ -23,6 +24,8 @@ SET = dict(name="adc-rc6", fallback=50, toff=-4.0, nch=2, nchnow=2, maxch=2, set
 NET = dict(ssid="Home WiFi", ssid2="Garden", on="Home WiFi", apdefault=False, ota=True, link=False, **{"pass": True, "pass2": True})
 if not done:
     NET.update(ssid="", ssid2="", on="", apdefault=True, ota=False, **{"pass": False, "pass2": False})
+if "--joined" in sys.argv:
+    NET.update(ssid="Home WiFi", on="Home WiFi", **{"pass": True})
 OTA, ovr, posts = "test-update", [-1, -1, -1], []
 scans = 0
 
@@ -97,7 +100,7 @@ class H(BaseHTTPRequestHandler):
         if u.path == "/api/net":
             return self.out(NET)
         if u.path == "/api/setup":
-            return self.out(dict(done=done, failed="failed" in sys.argv, wifi="AP", net=NET, set=SET))
+            return self.out(dict(done=done, failed="failed" in sys.argv, wifi="STA" if NET["on"] else "AP", net=NET, set=SET))
         if u.path == "/api/scan":
             scans += 1
             if "again" in q or scans % 2:

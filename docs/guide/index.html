@@ -334,13 +334,17 @@ footer .fbottom p:last-child { margin-bottom: 0; }
      <span slot="not-allowed" class="ires err">Installing needs the page opened from its https web address.</span></esp-web-install-button><span class="ires small" id="instres" aria-live="polite"></span></li>
    <li><b>Put your answers on the box.</b> Close the install window first, then pick the same port. The box takes the strap names, power limits and box name from <a href="#yours">Your build</a> and restarts.<br>
     <button type="button" class="ibtn" id="apply">Send settings to the box</button><span class="ires small" id="applyres" aria-live="polite"></span></li>
+   <li><b>Choose its Wi-Fi.</b> Still plugged in: the box looks for networks, you pick yours and type its password here, so your phone never has to change networks. The password goes down the USB cable to the box and nowhere else. Using it without Wi-Fi? Skip this step.
+    <div id="wifiusb"></div></li>
    <li><b>Finish on your phone.</b> <span class="p4body">Leave the box on its USB cable for this.</span>
     <div class="p4body"><ol class="sub">
-     <li>In your phone's Wi-Fi list, join <b class="key bxh">ADC-&lt;box name&gt;</b>, password <code class="key">adc-setup</code>. Its setup page opens by itself <span class="mut">(if not, go to <code>http://192.168.4.1</code>)</span>.</li>
-     <li>Pick your home Wi-Fi, set your own passwords and check the straps.</li>
-     <li>When it says <b>Saved</b>, read its last steps, then tap <b>Restart the box</b>.</li>
-     <li>Back on your home Wi-Fi, open <code class="key">http://<span class="bxn">&lt;box name&gt;</span>.local</code> in your browser: that's the box's page.</li>
+     <li>With your phone on that same Wi-Fi, open <code class="key">http://<span class="bxn">&lt;box name&gt;</span>.local</code><span id="p5ip"></span> in your browser. The box's setup page opens.</li>
+     <li>Set your own passwords and check the straps.</li>
+     <li>When it says <b>Ready to go</b>, tap <b>Restart the box</b>. After about 30 seconds, the same address is the box's page.</li>
     </ol>
+    <details class="small" id="p5hot" style="margin:8px 0"><summary>No Wi-Fi set, or that address doesn't open?</summary>
+     <p style="margin:8px 0 0">When the box isn't on your Wi-Fi it runs its own. In your phone's Wi-Fi list, join <b class="key bxh">ADC-&lt;box name&gt;</b>, password <code class="key">adc-setup</code>. The setup page opens by itself <span class="mut">(if not, go to <code>http://192.168.4.1</code>)</span>, and you can choose the Wi-Fi there.</p>
+     <p style="margin:8px 0 0">If the box is on your Wi-Fi but the address doesn't open, use its IP address: some Android phones can't use .local addresses.</p></details>
     <p class="small mut">Your browser may say <b>Not secure</b> on the box's pages. That's normal: the box's pages use plain http, because a box on your own Wi-Fi or its own hotspot can't have a web certificate. Carry on.</p>
     Then wire it up with the sheet below.</div>
     <span class="ires small" id="p4res" aria-live="polite"></span>
@@ -436,7 +440,7 @@ footer .fbottom p:last-child { margin-bottom: 0; }
  <div class="stephead"><span class="stepno">7</span><h2 id="setuph">Setup and settings</h2></div>
   <p class="forline"><span class="fortag">Your build</span><b class="forwhat"></b><a href="#yours">Change</a></p>
   <p class="mut">A new box sets itself up from your phone, then you fine-tune each strap from its own web page. The starting points for your straps are highlighted below.</p>
- <p><b>First time:</b> a new box runs its own hotspot, <b>ADC-</b> and the box name (such as <b>ADC-newt</b>; a name starting with adc, like adc-rc6, is used as it is), password <b>adc-setup</b>. Join it on your phone and the setup page opens by itself (or go to <code>http://192.168.4.1</code>). It asks for the box name, your home Wi-Fi, your own hotspot and update passwords, and what each strap is on. Tap <b>Save</b>, then <b>Restart the box</b>, and it joins your Wi-Fi.</p>
+ <p><b>First time:</b> the installer puts the box on your Wi-Fi over USB (<a href="#install">step 3</a>). With your phone on the same Wi-Fi, open <code>http://&lt;box name&gt;.local</code>: the setup page asks for your own hotspot and update passwords, and what each strap is on. Tap <b>Save</b>, then <b>Restart the box</b>. No Wi-Fi set? The box runs its own hotspot, <b>ADC-</b> and the box name (such as <b>ADC-newt</b>; a name starting with adc, like adc-rc6, is used as it is), password <b>adc-setup</b>. Join it on your phone and the setup page opens by itself (or go to <code>http://192.168.4.1</code>).</p>
  <p><b>After that:</b> open <code>http://&lt;box name&gt;.local</code> (such as <code>http://adc-rc6.local</code>), or its IP address. A second Wi-Fi network is optional, such as a garden or observatory network: the box joins whichever it can see. Add it under Settings, <b>WiFi</b>. Without either (none found within 20 seconds of power-up) the box starts its hotspot again, with your hotspot password: join it and open <code>http://192.168.4.1</code>. Under Settings, tap a strap to fine-tune it. <b>Set up again</b>, also under Settings, brings the setup page back.</p>
  <div class="scroll"><table class="stack"><thead><tr><th>Strap on</th><th>Most heat</th><th>Gentle warmth</th><th>Why</th></tr></thead><tbody>
   <tr><td>Refractor objective</td><td>100%</td><td>10% above 50% humidity</td><td>Keeps the lens a touch above air temperature all night</td></tr>
@@ -486,6 +490,7 @@ footer .fbottom p:last-child { margin-bottom: 0; }
 </footer>
 
 <script type="module" src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module"></script>
+<script src="wifi-usb.js"></script>
 <script>
 {
 const PINS=[['Sensor SDA','GPIO 21','GPIO 8','GPIO 8','GPIO 8'],['Sensor SCL','GPIO 22','GPIO 9','GPIO 9','GPIO 9'],['Sensor power','3V3','3V3','3V3','3V3'],['CH1 PWM','GPIO 25','GPIO 0','GPIO 4','GPIO 4'],['CH2 PWM','GPIO 26','GPIO 1','GPIO 5','GPIO 5'],['5V in from the buck','VIN','5V','5V','5V (VBUS on the S2 Mini)'],['Strap probes (optional)','GPIO 32 / 33','GPIO 3 / 4','GPIO 1 / 2','GPIO 1 / 2']];
@@ -619,7 +624,7 @@ $('bomcsv').addEventListener('click',()=>{
 
 render();
 
-// ---- install: detect the chip with esptool-js; ESP Web Tools does the flashing (the box's own setup page asks for Wi-Fi)
+// ---- install: detect the chip with esptool-js; ESP Web Tools does the flashing (wifi-usb.js then sets the Wi-Fi over the same cable)
 const CHIP={'ESP32':'devkit','ESP32-C3':'c3','ESP32-S3':'s3','ESP32-S2':'s2'};
 const canSerial='serial' in navigator&&!(document.featurePolicy&&!document.featurePolicy.allowsFeature('serial'));
 if(!canSerial){$('isteps').hidden=true;$('instno').hidden=false;}
@@ -701,7 +706,7 @@ async function getPort(){
 if('serial' in navigator){remPorts();navigator.serial.addEventListener('connect',remPorts);navigator.serial.addEventListener('disconnect',remPorts);}
 $('remport').addEventListener('click',e=>{if(e.target.id!=='otherport')return;e.preventDefault();PICKANY=true;$('remport').textContent='Chrome will ask for the port next time.';});
 // The install button: open ESP Web Tools' install window ourselves, on the remembered board if there's
-// one (its own button asks Chrome every time), after letting go of the port if step 4 is listening on it.
+// one (its own button asks Chrome every time), after letting go of the port if the last step is listening on it.
 document.querySelector('esp-web-install-button button[slot=activate]').addEventListener('click',e=>{
  if(!('serial' in navigator))return;
  e.stopPropagation();e.preventDefault();
@@ -719,9 +724,9 @@ document.querySelector('esp-web-install-button button[slot=activate]').addEventL
  })();
 },true);
 
-// ---- step 4: after Send settings, listen to the box over USB while it's set up on the phone.
-// It prints "# Setup saved", then "# WiFi connected: http://NAME.local or http://IP" once on the home Wi-Fi.
-let WATCH=null;
+// ---- last step: after Send settings, and again after its Wi-Fi is set, listen to the box over USB while it's set up
+// on the phone. It prints "# Setup saved", then "# WiFi NAME connected: http://NAME.local or http://IP" once on the Wi-Fi.
+let WATCH=null,BOXSETUP=false;   // BOXSETUP: the box had already been set up (an update)
 function showDone(name,ip){
  const d=$('idone'),url='http://'+esc(name)+'.local',usb=st.s==='usb';
  d.innerHTML='<h4>All set: '+esc(name)+' is ready</h4><h5>What to do next</h5><ul>'+
@@ -737,11 +742,11 @@ function fail(out,t,html){out.className='ires err';out.setAttribute('role','aler
 function note(out,cls){out.className='ires small'+(cls?' '+cls:'');out.removeAttribute('role');}
 async function stopWatch(){if(WATCH){const w=WATCH;WATCH=null;await w.stop();}}
 function watchBox(port,reader,rest){
- const out=$('p4res');let alive=true,rd=reader,buf=rest;
+ const out=$('p4res');let alive=true,rd=reader,buf=rest,saved=BOXSETUP,nojoin='';
  const say=(t,ok)=>{if(ok==='err')return fail(out,t);note(out,ok?'ok':'');out.textContent=t;};
  const stop=async()=>{alive=false;try{await rd.cancel();}catch(e){}try{rd.releaseLock();}catch(e){}try{await port.close();}catch(e){}};
  WATCH={stop};
- say('Listening to the box over USB: this step ticks itself off once the box has joined your Wi-Fi.');
+ say('Listening to the box over USB: this step ticks itself off once setup is saved and the box is on your Wi-Fi.');
  const dec=new TextDecoder(),until=Date.now()+20*60000;
  (async()=>{
   while(alive&&Date.now()<until){
@@ -759,17 +764,36 @@ function watchBox(port,reader,rest){
    let i;
    while((i=buf.indexOf('\n'))>=0){
     const l=buf.slice(0,i).trim();buf=buf.slice(i+1);
-    if(l.startsWith('# Setup saved'))say('Setup saved on your phone. Waiting for the box to join your Wi-Fi…');
-    let m=l.match(/^# WiFi connected: http:\/\/(\S+?)\.local or http:\/\/(\S+)/);
-    if(m){say('Box set up: '+m[1]+' has joined your Wi-Fi.',true);document.querySelectorAll('.p4body').forEach(e=>e.hidden=true);
-     istepDone(3);showDone(m[1],m[2]);await stop();if(WATCH&&WATCH.stop===stop)WATCH=null;return;}
-    m=l.match(/^# Couldn't join (.*): setup page back on/);
-    if(m)say('The box couldn\'t join '+m[1]+', so its setup page is back. Join its Wi-Fi again on your phone and check the Wi-Fi password.','err');
+    if(l.startsWith('# Setup saved')){saved=true;say('Setup saved on your phone. Waiting for the box to join your Wi-Fi…');}
+    let m=l.match(/^# WiFi .*connected: http:\/\/(\S+?)\.local or http:\/\/(\S+)/);
+    if(m&&saved){say('Box set up: '+m[1]+' has joined your Wi-Fi.',true);document.querySelectorAll('.p4body').forEach(e=>e.hidden=true);
+     istepDone(3,4);showDone(m[1],m[2]);await stop();if(WATCH&&WATCH.stop===stop)WATCH=null;return;}
+    m=l.match(/^# Couldn't join (.*)/);if(m)nojoin=m[1];
+    if(l==='# Setup page back on'&&nojoin){saved=false;say('The box couldn\'t join '+nojoin+', so its setup page is back. Join its Wi-Fi on your phone and check the Wi-Fi password.','err');$('p5hot').open=true;nojoin='';}
    }
    if(buf.length>20000)buf=buf.slice(-4000);
   }
   if(alive){await stop();if(WATCH&&WATCH.stop===stop)WATCH=null;}
  })();
+}
+// ---- step 4: its Wi-Fi over the same USB cable (wifi-usb.js). Only one of them can have the port, so stop listening first.
+const wifiStep=WifiUsb($('wifiusb'),{name:'box',getPort,before:stopWatch,onFail:()=>{PICKANY=true;},
+ text:{joined:url=>'The box is on your Wi-Fi, at '+url+'.',
+  saved:ssid=>ssid+' isn\'t in range here, so its password can\'t be checked. It\'s saved: the box joins it when it\'s in range. Until then, finish on your phone with the box\'s own Wi-Fi.'},
+ onDone:r=>{
+  $('p5ip').textContent=r.joined?' (or '+r.url+')':'';$('p5hot').open=!r.joined;istepDone(0,1,2,3);
+  listenAgain();
+ }});
+// The box restarts after its Wi-Fi is set: once it's back, listen for the rest of the setup. Never asks for a port.
+async function listenAgain(){
+ for(let t=0;t<20;t++){
+  await new Promise(r=>setTimeout(r,1000));
+  if(WATCH)return;
+  try{
+   if(!PICKED||!(await navigator.serial.getPorts()).includes(PICKED)||PICKED.readable)continue;
+   const port=PICKED;await port.open({baudRate:115200});watchBox(port,port.readable.getReader(),'');return;
+  }catch(e){}
+ }
 }
 // ---- installer steps: done ones get a green tick, the next one is highlighted
 const ISTEPS=[...document.querySelectorAll('#isteps>li')],idone=new Set();
@@ -824,7 +848,7 @@ $('detect').addEventListener('click',async()=>{
  }
 });
 
-// ---- step 4: send the answers as one text line over USB; the box answers "ADCSET OK {settings}"
+// ---- step 3: send the answers as one text line over USB; the box answers "ADCSET OK {settings}"
 function adcsetLine(){
  const f=[['nch',st.n]];
  f.push(['name',cleanName(qa.name)]);
@@ -858,14 +882,15 @@ $('apply').addEventListener('click',async()=>{
  let j=null;try{j=JSON.parse(ok);}catch(e){}
  note(out,'ok');
  out.textContent='Saved on '+(j&&j.name?j.name:'the box')+': '+[0,1].slice(0,+st.n).map(i=>USES[qa.u[i]][1]+' max '+USES[qa.u[i]][2]+'%').join(', ')+'. It restarts with these settings.';
- // Step 4 now shows the names the box reports. A note only when step 4 doesn't fit:
+ // The last step now shows the names the box reports. A note only when that step doesn't fit:
  // a box already set up (an update), or a hotspot password already changed.
+ BOXSETUP=!!(j&&j.setup===true);
  const nx=$('phonenext'),nm=j&&j.name?j.name:cleanName(qa.name),hs=j&&j.hotspot?j.hotspot:apName(nm);
  document.querySelectorAll('.bxn').forEach(e=>e.textContent=nm);document.querySelectorAll('.bxh').forEach(e=>e.textContent=hs);
  if(j&&j.setup===false&&j.apdefault===false)nx.innerHTML='<p><b>This box already has its own hotspot password:</b> join <b>'+esc(hs)+'</b> with that, not adc-setup.</p>';
- else if(j&&j.setup===true)nx.innerHTML='<p><b>This box is already set up.</b> Once it has restarted, open its page at <code>http://'+esc(nm)+'.local</code>.</p>';
+ else if(j&&j.setup===true)nx.innerHTML='<p><b>This box is already set up</b>, so its Wi-Fi is kept: skip choosing its Wi-Fi unless you want to change it. Its page is at <code>http://'+esc(nm)+'.local</code>.</p>';
  else nx.innerHTML='';
- nx.hidden=!nx.innerHTML;istepDone(1,2);
+ nx.hidden=!nx.innerHTML;istepDone(1,2);if(BOXSETUP)istepDone(3);
  (nx.hidden?ISTEPS[3]:nx).scrollIntoView({block:'center',behavior:'smooth'});
 });
 

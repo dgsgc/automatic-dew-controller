@@ -71,7 +71,7 @@
 #define LINK_KEY ""
 #endif
 
-#define FW_VERSION "2.13.0"
+#define FW_VERSION "2.14.0"
 
 // ======================= Fixed configuration =======================
 
@@ -1260,6 +1260,7 @@ int pickNetwork(int found) {
 void joinNetwork(int which) {
   WiFi.persistent(false);
   if (wifiState == WIFI_AP_UP) WiFi.softAPdisconnect(true);
+  if (dnsOn) { dns.stop(); dnsOn = false; }   // the setup hotspot's
   WiFi.mode(WIFI_STA);
   WiFi.setHostname(cfg.name);
   WiFi.setAutoReconnect(true);
@@ -1315,9 +1316,11 @@ void startAp() {
 
 // On the hotspot: every few minutes, with nobody on the hotspot, scan for the
 // saved networks and join one that's in range. After failed joins (such as a
-// wrong password) look less often, so the hotspot stays up to fix it.
+// wrong password) look less often, so the hotspot stays up to fix it. Also
+// before setup is done, for a WiFi set over USB that wasn't in range then; not
+// once the WiFi from the setup page has failed (joinFailed): that needs fixing.
 void apRetry(unsigned long now) {
-  if (!setupDone || !haveHomeWifi()) return;
+  if ((!setupDone && joinFailed) || !haveHomeWifi()) return;
   if (retryScan) {
     int n = WiFi.scanComplete();
     if (n == WIFI_SCAN_RUNNING) return;

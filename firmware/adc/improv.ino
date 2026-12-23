@@ -1,10 +1,11 @@
 // Improv WiFi over USB serial (https://www.improv-wifi.com/serial/): lets the
-// install web page (ESP Web Tools) set the box's home WiFi straight after
+// install web page (docs/guide/wifi-usb.js) set the box's home WiFi straight after
 // flashing, with no hotspot and no secrets.h. The page and the box swap small
 // packets on the same serial line as the log:
 //   "IMPROV" | version 1 | type | length | data | checksum (low byte of the sum)
 // The box answers: current state, device info, a WiFi scan, and new WiFi
 // details (it tries them, saves them if they work, sends its address, restarts).
+// A network that isn't in range is saved too, for later; a wrong password isn't.
 // The same line also takes the install page's settings as text (ADCSET, below).
 
 // Boards with a USB-serial chip (CP2102, CH340) talk to the computer on UART0, boards with
@@ -15,7 +16,7 @@ Stream* usbIo = &Serial;
 namespace improv {
 const uint8_t TYPE_STATE = 0x01, TYPE_ERROR = 0x02, TYPE_RPC = 0x03, TYPE_RESULT = 0x04;
 const uint8_t STATE_READY = 0x02, STATE_PROVISIONING = 0x03, STATE_PROVISIONED = 0x04;
-const uint8_t ERR_NONE = 0x00, ERR_BAD_PACKET = 0x01, ERR_UNKNOWN_CMD = 0x02, ERR_NO_CONNECT = 0x03;
+const uint8_t ERR_NONE = 0x00, ERR_BAD_PACKET = 0x01, ERR_UNKNOWN_CMD = 0x02, ERR_NO_CONNECT = 0x03, ERR_UNKNOWN = 0xFF;
 const uint8_t CMD_WIFI = 0x01, CMD_STATE = 0x02, CMD_INFO = 0x03, CMD_SCAN = 0x04;
 const unsigned long CONNECT_MS = 20000;
 
@@ -80,19 +81,45 @@ void sendInfo() {
   sendResult(CMD_INFO, info, 4);
 }
 
-void sendScan() {
+// Look for networks (a few seconds, with the loop held up). A new box starts a scan of its
+// own as it boots: let that finish first, or this one is refused.
+int scanNow() {
+  unsigned long t0 = millis();
+  while (WiFi.scanComplete() == WIFI_SCAN_RUNNING && millis() - t0 < 10000) delay(50);
+  WiFi.scanDelete();
   if (WiFi.getMode() == WIFI_AP) WiFi.mode(WIFI_AP_STA);   // scanning needs the station side
-  int found = WiFi.scanNetworks();
-  for (int i = 0; i < found && i < 20; i++) {
+  return WiFi.scanNetworks();
+}
+
+void sendScan() {
+  bool joining = wifiState == WIFI_CONNECTING;
+  if (joining) WiFi.disconnect();   // it can't scan while it's joining
+  int found = scanNow();
+  if (found < 0) {
+    if (joining) joinNetwork(wifiTry);
+    sendByte(TYPE_ERROR, ERR_UNKNOWN);
+    return;
+  }
+  for (int i = 0, sent = 0; i < found && sent < 20; i++) {
+    if (!WiFi.SSID(i).length()) continue;   // hidden
+    sent++;
     String r[] = {WiFi.SSID(i), String(WiFi.RSSI(i)), WiFi.encryptionType(i) == WIFI_AUTH_OPEN ? "NO" : "YES"};
     sendResult(CMD_SCAN, r, 3);
   }
   WiFi.scanDelete();
+  if (joining) joinNetwork(wifiTry);
   sendResult(CMD_SCAN, nullptr, 0);   // an empty result ends the list
 }
 
-// Try the new WiFi details; keep them only if they work. The straps are
-// switched off while it tries (up to 20 s, with the loop held up).
+void keepWifi(const String& ssid, const String& pass) {
+  strlcpy(net.ssid, ssid.c_str(), sizeof net.ssid);
+  strlcpy(net.pass, pass.c_str(), sizeof net.pass);
+  saveNet();
+}
+
+// Try the new WiFi details; keep them if they work, or if that network isn't in
+// range here (a garden or a field). The straps are switched off while it tries
+// (up to 20 s, then a scan if it couldn't join, with the loop held up).
 void setWifi(const uint8_t* d, size_t len) {
   if (len < 1 || d[0] + 1u > len || d[0] > 32) { sendByte(TYPE_ERROR, ERR_BAD_PACKET); return; }
   String ssid((const char*)d + 1, d[0]);
@@ -111,14 +138,26 @@ void setWifi(const uint8_t* d, size_t len) {
   while (WiFi.status() != WL_CONNECTED && millis() - t0 < CONNECT_MS) delay(100);
 
   if (WiFi.status() != WL_CONNECTED) {
-    usbIo->println("# Improv: couldn't join that WiFi, details not saved");
+    WiFi.disconnect();
+    int found = scanNow();
+    bool here = found < 0;   // the scan failed: don't guess that it's away
+    for (int i = 0; i < found; i++) here = here || WiFi.SSID(i) == ssid;
+    WiFi.scanDelete();
+    if (here) {
+      usbIo->println("# Improv: couldn't join that WiFi, details not saved");
+      startWifi();   // back to how it was (its saved WiFi or the hotspot), ready for another try
+      sendByte(TYPE_ERROR, ERR_NO_CONNECT);
+      return;
+    }
+    keepWifi(ssid, pass);
+    // The install page looks for "isn't in range here. Saved"
+    usbIo->printf("# Improv: '%s' isn't in range here. Saved: the box joins it when it is\n", net.ssid);
     sendByte(TYPE_ERROR, ERR_NO_CONNECT);
-    delay(200);
-    ESP.restart();   // back to how it was (its saved WiFi or the hotspot)
+    usbIo->flush();
+    delay(500);
+    ESP.restart();
   }
-  strlcpy(net.ssid, ssid.c_str(), sizeof net.ssid);
-  strlcpy(net.pass, pass.c_str(), sizeof net.pass);
-  saveNet();
+  keepWifi(ssid, pass);
   usbIo->printf("# Improv: joined %s, saved. http://%s.local or %s\n", net.ssid, cfg.name, url().c_str());
   sendByte(TYPE_STATE, STATE_PROVISIONED);
   String u[] = {url()};
