@@ -40,7 +40,8 @@ wiring sheet with a checklist, and the firmware installer.
 
 The same material as text: [build guide](docs/guide/build-guide.md) and [user guide](docs/guide/user-guide.md).
 
-> ⚠️ **Never connect the ESP32 to USB while the box has 12V on.** Unplug the 12V first. Install the firmware
+> ⚠️ **Never connect the ESP32 to USB while the box has 12V on.** Unplug the 12V and the straps first: with
+> a USB strap still plugged in, your computer could end up powering it. Install the firmware
 > on the bare ESP32 before wiring it in. The straps draw several amps: use a fused supply and 20 AWG wire
 > for the power and strap leads.
 
@@ -74,7 +75,7 @@ Most people should use the installer on the build guide page. To change the code
    from the start. It's ignored by git: never commit it.
 4. Open `firmware/adc/adc.ino` and choose the board: **ESP32 Dev Module** for an original ESP32,
    **ESP32C3 / ESP32S3 / ESP32S2 Dev Module** with **USB CDC On Boot: Enabled** for the others.
-5. Upload with the 12V disconnected.
+5. Upload with the 12V and the straps disconnected.
 
 ## Status
 

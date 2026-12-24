@@ -351,7 +351,7 @@ footer .fbottom p:last-child { margin-bottom: 0; }
     <div class="phonenext" id="phonenext" aria-live="polite" hidden></div></li>
   </ol>
   <div class="idone" id="idone" aria-live="polite" hidden></div>
-  <p class="small mut" id="firmware"><b>Updating later:</b> unplug the 12V, connect the box by USB and run the installer again. Choose not to erase: its Wi-Fi, passwords and settings are kept. One firmware suits every build, as the straps and their settings are saved on the box.</p>
+  <p class="small mut" id="firmware"><b>Updating later:</b> unplug the 12V and the straps, then connect the box by USB and run the installer again. Choose not to erase: its Wi-Fi, passwords and settings are kept. One firmware suits every build, as the straps and their settings are saved on the box.</p>
   <p class="note" id="instno" hidden>Installing from the browser works in Chrome or Edge on a computer, with this guide opened from its own web address (not inside another page).</p>
   </div>
  </section>
@@ -368,7 +368,7 @@ footer .fbottom p:last-child { margin-bottom: 0; }
      <li><b>A strap's negative goes only to its module's LOAD.</b> Wired to − or GND it bypasses the switch and runs flat out. Check, power off, meter on diode test: red on −, black on LOAD reads about 0.5V.</li>
      <li><b>Module + always to 12V</b>, even for a USB strap.</li>
      <li><b>Sensor power from 3V3</b>, never 5V. SDA to SDA, SCL to SCL: swapped, the sensor isn't found at all.</li>
-     <li><b>Never plug the ESP32 into USB while 12V is connected.</b> To update it later, unplug the 12V first.</li>
+     <li><b>Never plug the ESP32 into USB while 12V is connected.</b> To update it later, unplug the 12V and the straps first: with a USB strap still plugged in, your computer could end up powering it.</li>
      <li><b>On the buck, OUT− is joined to IN−</b> on the board: no wire needed.</li>
     </ol>
     <p style="margin-top:16px"><a class="ibtn" id="wirego" href="wiring/" style="text-decoration:none;display:inline-flex;align-items:center">Open the wiring page</a></p>
@@ -733,7 +733,7 @@ function showDone(name,ip){
   '<li>It\'s on your Wi-Fi at <a href="'+url+'" target="_blank" rel="noopener"><code class="key">'+url+'</code></a> (or <code>http://'+esc(ip)+'</code>). Bookmark it on your phone: that\'s where you watch it and change its settings.</li>'+
   '<li><b>Unplug the ESP32 from this computer.</b> Then wire it up with the <a href="#wire">sheet below</a> and power it from your 12V supply.</li>'+
   '<li><b>Out in the field</b> with no home Wi-Fi, join its own Wi-Fi <b class="key">'+esc(apName(name))+'</b> with your hotspot password and open <code>http://192.168.4.1</code>.</li>'+
-  '<li><b>Future updates:</b> come back to this page, unplug the 12V, connect the box by USB and install again without erasing. Its Wi-Fi, passwords and settings are kept.</li></ul>';
+  '<li><b>Future updates:</b> come back to this page, unplug the 12V and the straps, then connect the box by USB and install again without erasing. Its Wi-Fi, passwords and settings are kept.</li></ul>';
  d.hidden=false;$('firmware').hidden=true;   // the panel says how to update
  d.scrollIntoView({block:'center',behavior:'smooth'});
 }

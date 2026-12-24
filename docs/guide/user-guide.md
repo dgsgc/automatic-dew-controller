@@ -161,7 +161,7 @@ the channel to auto. The ASIAIR doesn't use ASCOM; use the phone page there.
 
 ## Updating the firmware
 
-The easy way: unplug the 12V, connect the box to a computer by USB and run the installer on the
+The easy way: unplug the 12V and the straps, then connect the box to a computer by USB and run the installer on the
 [build guide page](https://astroimagingtools.com/automatic-dew-controller/build/) again. Choose not to erase:
 the box keeps its WiFi, passwords and settings.
 

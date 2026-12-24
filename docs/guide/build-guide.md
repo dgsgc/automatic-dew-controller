@@ -178,7 +178,8 @@ None of the output pins are boot pins, and the modules stay off while the ESP32 
 3. **Sensor power from 3V3, never 5V.**
 4. **SDA to SDA, SCL to SCL.** Swapped, the sensor isn't found at all.
 5. **Never plug the ESP32 into USB while 12V is connected** (the ESP32 would be fed from both). Unplug
-   12V first. Do the first flash with the bare ESP32, before wiring it in.
+   the 12V and the straps first: with a USB strap still plugged in, your computer could end up powering it.
+   Do the first flash with the bare ESP32, before wiring it in.
 6. On the buck, **OUT− is joined to IN− on the board**: it needs no wire of its own.
 7. On an SHT31-D, leave ADR, RST and AL/INT unconnected.
 
@@ -231,8 +232,8 @@ Once the box has an update password, later updates go over WiFi: in the Arduino 
 **Port → Network ports** (it asks for the update password), or use `tools/ota_upload.sh` on a Mac or Linux
 computer.
 
-**Updating later:** unplug the 12V, connect the box by USB and run the installer on the build guide page
-again. Choose not to erase: its WiFi, passwords and settings are kept. One firmware suits every build.
+**Updating later:** unplug the 12V and the straps, then connect the box by USB and run the installer on the
+build guide page again. Choose not to erase: its WiFi, passwords and settings are kept. One firmware suits every build.
 
 ---
 
