@@ -202,10 +202,9 @@ None of the output pins are boot pins, and the modules stay off while the ESP32 
 ## 6. Firmware
 
 **The easy way: install from the build guide web page.** Plug the bare ESP32 into a computer by USB
-(**12V disconnected**), open the page in Chrome or Edge, and use **Install the firmware from this page**:
-it asks how many straps, 12V or USB, and what each strap is on, detects the board, installs the right
-firmware, then sends your answers (strap names, max power, trickle, box name) over the same cable. You
-finish on your phone (section 8). Leave the page open with the box plugged in: each step ticks off as it's
+(**12V disconnected**), open the page in Chrome or Edge, and use **Install from this page**.
+From your answers in **Your build**, it detects the board, installs the right firmware, sends the box its name
+and strap settings, then puts it on your WiFi, all over the same cable. You finish on your phone (section 8). Leave the page open with the box plugged in: each step ticks off as it's
 done, and the last one ticks once the box has joined your WiFi, with its address. No Arduino IDE and no
 passwords in files.
 
@@ -330,9 +329,9 @@ Whatever case you use:
 | Strap only gently warm at 100% | Module + not on 12V (see the parts section), or a USB strap on a weak USB port. Meter across LOAD and −: it should be under 0.1 V |
 | Strap hot all the time, even on Off | Strap negative wired to − or GND instead of LOAD |
 | Module LED glows faintly when off | Normal on these modules |
-| Box not on WiFi, hotspot appears | Out of range (C3): power-cycle near the router to try again. If the WiFi details from setup were wrong, the setup page comes back on the hotspot to fix them |
+| Box not on WiFi, hotspot appears | Out of range (C3). It goes back to your WiFi by itself once it's in range; a restart near the router makes it try straight away. If the WiFi details from setup were wrong, the setup page comes back on the hotspot to fix them |
 | ESP32 restarts when a strap switches | Add the 470 µF capacitor across 12V and GND (or 5V and GND for USB straps) |
-| Page won't load at `name.local` | Some routers and Android phones don't do `.local` names: use the IP address |
+| Page won't load at `name.local` | Some routers and Android phones don't do `.local` names. Use the box's IP address: the installer shows it when the box joins your WiFi, and the box's page has it under Settings, **Advanced** |
 
 ---
 

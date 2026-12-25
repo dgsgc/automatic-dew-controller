@@ -7,7 +7,7 @@
 <meta name="description" content="Build the Automatic Dew Controller (ADC), an ESP32 dew heater controller for one or two straps: parts, numbered wiring diagrams, firmware and settings.">
 <meta property="og:title" content="Build an Automatic Dew Controller (ADC)">
 <meta property="og:description" content="Parts list, numbered wiring sheets and a firmware installer that runs in your browser.">
-<meta property="og:image" content="https://astroimagingtools.com/automatic-dew-controller/img/og.jpg?v=3">
+<meta property="og:image" content="https://astroimagingtools.com/automatic-dew-controller/img/og.jpg?v=4">
 <meta property="og:url" content="https://astroimagingtools.com/automatic-dew-controller/build/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Astro imaging tools">
@@ -345,7 +345,7 @@ footer .fbottom p:last-child { margin-bottom: 0; }
     </ol>
     <details class="small" id="p5hot" style="margin:8px 0"><summary>No Wi-Fi set, or that address doesn't open?</summary>
      <p style="margin:8px 0 0">When the box isn't on your Wi-Fi it runs its own. In your phone's Wi-Fi list, join <b class="key bxh">ADC-&lt;box name&gt;</b>, password <code class="key">adc-setup</code>. The setup page opens by itself <span class="mut">(if not, go to <code>http://192.168.4.1</code>)</span>, and you can choose the Wi-Fi there.</p>
-     <p style="margin:8px 0 0">If the box is on your Wi-Fi but the address doesn't open, use its IP address: some Android phones can't use .local addresses.</p></details>
+     <p style="margin:8px 0 0">If the box is on your Wi-Fi but the address doesn't open, use the IP address shown in the Wi-Fi step above: some Android phones can't use .local addresses.</p></details>
     <p class="small mut">Your browser may say <b>Not secure</b> on the box's pages. That's normal: the box's pages use plain http, because a box on your own Wi-Fi or its own hotspot can't have a web certificate. Carry on.</p>
     Then wire it up with the sheet below.</div>
     <span class="ires small" id="p4res" aria-live="polite"></span>
@@ -443,7 +443,7 @@ footer .fbottom p:last-child { margin-bottom: 0; }
   <p class="forline"><span class="fortag">Your build</span><b class="forwhat"></b><a href="#yours">Change</a></p>
   <p class="mut">A new box sets itself up from your phone, then you fine-tune each strap from its own web page. The starting points for your straps are highlighted below.</p>
  <p><b>First time:</b> the installer puts the box on your Wi-Fi over USB (<a href="#install">step 3</a>). With your phone on the same Wi-Fi, open <code>http://&lt;box name&gt;.local</code>: the setup page asks for your own hotspot and update passwords, and what each strap is on. Tap <b>Save</b>, and when it says <b>All set</b>, tap <b>Open your box</b>. No Wi-Fi set? The box runs its own hotspot, <b>ADC-</b> and the box name (such as <b>ADC-newt</b>; a name starting with adc, like adc-rc6, is used as it is), password <b>adc-setup</b>. Join it on your phone and the setup page opens by itself (or go to <code>http://192.168.4.1</code>).</p>
- <p><b>After that:</b> open <code>http://&lt;box name&gt;.local</code> (such as <code>http://adc-rc6.local</code>), or its IP address. A second Wi-Fi network is optional, such as a garden or observatory network: the box joins whichever it can see. Add it under Settings, <b>WiFi</b>. Without either (none found within 20 seconds of power-up) the box starts its hotspot again, with your hotspot password: join it and open <code>http://192.168.4.1</code>. Under Settings, tap a strap to fine-tune it. <b>Set up again</b>, also under Settings, brings the setup page back.</p>
+ <p><b>After that:</b> open <code>http://&lt;box name&gt;.local</code> (such as <code>http://adc-rc6.local</code>), or its IP address. A second Wi-Fi network is optional, such as a garden or observatory network: the box joins whichever it can see. Add it under Settings, <b>WiFi</b>. Without either (none found within 20 seconds of power-up) the box starts its hotspot again, with your hotspot password: join it and open <code>http://192.168.4.1</code>. It goes back to your Wi-Fi by itself once it's in range. Under Settings, tap a strap to fine-tune it. <b>Set up again</b>, also under Settings, brings the setup page back.</p>
  <div class="scroll"><table class="stack"><thead><tr><th>Strap on</th><th>Most heat</th><th>Gentle warmth</th><th>Why</th></tr></thead><tbody>
   <tr><td>Refractor objective</td><td>100%</td><td>10% above 50% humidity</td><td>Keeps the lens a touch above air temperature all night</td></tr>
   <tr><td>RC or SCT secondary</td><td>100%</td><td>10% above 50% humidity</td><td>Small, exposed, dews first</td></tr>
@@ -466,9 +466,9 @@ footer .fbottom p:last-child { margin-bottom: 0; }
   <tr><td>Strap only gently warm at 100%</td><td>Module + not on 12V, or a USB strap on a weak port. Over 0.1V across LOAD and − means the module isn't fully on.</td></tr>
   <tr><td>Strap hot even on Off</td><td>Strap negative on − or GND instead of LOAD.</td></tr>
   <tr><td>Module LED faintly lit when off</td><td>Normal on these modules.</td></tr>
-  <tr><td>Hotspot instead of home Wi-Fi</td><td>Out of range (likely on a C3): power-cycle near the router. If the box couldn't join the Wi-Fi from its setup page, the setup page comes back on its hotspot, so you can fix the details.</td></tr>
+  <tr><td>Hotspot instead of home Wi-Fi</td><td>Out of range (likely on a C3). It goes back to your Wi-Fi by itself once it's in range; a restart near the router makes it try straight away. If the box couldn't join the Wi-Fi from its setup page, the setup page comes back on its hotspot, so you can fix the details.</td></tr>
   <tr><td>Restarts when a strap switches</td><td>Add 470µF across the supply (neither test box needed it).</td></tr>
-  <tr><td><code>.local</code> address won't open</td><td>Some routers and Android phones don't support it: use the IP address.</td></tr>
+  <tr><td><code>.local</code> address won't open</td><td>Some routers and Android phones don't support it. Use the box's IP address: the installer shows it when the box joins your Wi-Fi, and the box's page has it under Settings, <b>Advanced</b>.</td></tr>
  </tbody></table></div>
 </div></section>
 

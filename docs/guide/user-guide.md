@@ -49,7 +49,7 @@ Tap the sliders at the top right. **Night view** turns the page red and dim. The
 | | Start warming | 7 °C | No heat while the air is this far above the dew point |
 | | Full heat | 2 °C | Full heat (up to its limit) this close to the dew point |
 | | Least heat | 10% (second strap: 0%) | Gentle warmth: the least heat while humidity is over the next setting |
-| | When humidity is over | 85% | Set 50% for a gentle all-night warmth |
+| | When humidity is over | 50%, set by the installer and the setup page (85% if you've used neither) | How damp the air must be for the least heat to come on |
 | Sensor | Air temperature correction | 0 °C | Added to the air temperature, for a sensor warmed by the box (minus if it reads warm). The dew point doesn't change. See below |
 | | Fixed heat | 50% | Strap heat if the sensor fails |
 | Name and updates | Box name | Set by the installer (adc-xxxx, the end of its MAC address, if never set) | Its web address (name.local) and its hotspot's name. Takes effect after a restart |
@@ -128,8 +128,9 @@ Keep a sensor on each remote until the link has proven itself over a few damp ni
 
 ## First-time setup
 
-A new box runs its own hotspot, ADC- and the box name, password `adc-setup`. Join it on your phone and the
-setup page opens by itself (or open http://192.168.4.1). It asks for the box name, your home WiFi, your own
+The installer can put a new box on your WiFi over the USB cable. If it did, open **http://\<box name\>.local** with
+your phone on the same WiFi, and the setup page opens. Otherwise the box runs its own hotspot, ADC- and the box name,
+password `adc-setup`: join it on your phone and the setup page opens by itself (or open http://192.168.4.1). It asks for the box name, your home WiFi, your own
 hotspot and update passwords, and what each strap is on; tap **Save**, then **Finish**, and it joins your WiFi. (If the box is already on your
 WiFi, it finishes by itself after **Save**, then **Open your box** takes you to its page.) If it can't join, the setup page comes back on the hotspot. **Set up again** under Settings brings
 it back later (it needs the update password once one is set).
