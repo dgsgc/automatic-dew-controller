@@ -5,13 +5,10 @@ sensor socket, all on a 64 × 56 mm two-layer board that JLCPCB can make and ass
 
 ![The board from above](images/top.png)
 
-**Status (4 Dec 2026): designed and quoted, order on hold.** KiCad's design-rule check passes (0 errors,
-0 unconnected), and every pad's connection is checked against the parts list by script (`scripts/check.py`).
-JLCPCB quoted Standard assembly, everything fitted: 5 boards £89, 20 boards £165 (about £5 a board after the
-fixed setup, stencil and feeder fees), before shipping and VAT. On hold while a removable, solder-free sensor
-probe is found for a commercial version (ready-made probes with 2.5 mm plugs are the older AM2301 type; options
-are an SHT probe made to order, a small JLCPCB-assembled SHT40 probe board, or the AM2301). The sensor socket may
-change before ordering. Order a few, test one on the bench (below) before trusting it on a rig.
+**Status: a design only, never made. Not tested.** KiCad's design-rule check passes (0 errors, 0 unconnected), and
+every pad's connection is checked against the parts list by script (`scripts/check.py`). It's on hold while a
+removable, solder-free sensor probe is found, so the sensor socket may change. There are no ready-to-order files
+here: some parts' rotations still need correcting for JLCPCB.
 
 ## What's on it
 
@@ -42,8 +39,8 @@ The straps' supply (the jacks' centre pins) comes through **one** 0 Ω link:
 | 12 V straps (RC6 style) | **R20** | 12 V input, after the fuse | 4 A in all (the fuse) |
 | 5 V straps (USB straps, 102ED style) | **R21** | The 5.1 V buck | 3 A in all: about one and a half 10 W straps |
 
-Never fit both: that would join 12 V to the buck's output. The JLCPCB files come in a 12 V set and a 5 V set,
-which differ only in which link is fitted. A board can be changed later by moving the link (2512 size, easy to
+Never fit both: that would join 12 V to the buck's output. The two models differ only in which link
+is fitted. A board can be changed later by moving the link (2512 size, easy to
 solder) or bridging its pads with solder and wire.
 
 A 5 V strap plugged into a 12 V board gets five times its power: label the boxes, or use the 5 V model only on
@@ -71,33 +68,7 @@ BOARD=pcb tools/ota_upload.sh dew-newbox.local
 
 The first upload goes over USB-C (no 12 V needed for that).
 
-## Ordering (JLCPCB)
-
-Files in [fab/](fab/):
-
-| File | What it is |
-|---|---|
-| `adc-board-gerbers.zip` | Gerbers and drill files: 2 layers, 64 × 56 mm, 1.6 mm, any colour |
-| `jlcpcb/adc-board-12v-full-bom.csv`, `…-cpl.csv` | Everything fitted, 12 V model (Standard assembly) |
-| `jlcpcb/adc-board-5v-full-bom.csv`, `…-cpl.csv` | Everything fitted, 5 V model |
-| `jlcpcb/adc-board-12v-bom.csv`, `…-cpl.csv` (and `5v`) | Surface-mount parts only: you solder the jacks and JST sockets (Economic) |
-
-Options: 2 layers, 1.6 mm, 1 oz copper, HASL lead-free, minimum track/space 0.2/0.15 mm, minimum hole 0.3 mm.
-
-**Check every part in JLCPCB's placement preview before paying.** The placement file uses each part's body
-centre and KiCad's rotations, with corrections measured in JLCPCB's 2D preview on 4 Dec (in `scripts/check.py`):
-the barrel jacks (3.3 mm towards the back, 2.4 mm towards pin 3), the ESP32 module (3.1 mm away from the
-antenna), the USB-C socket (1.45 mm in from the edge) and the JST sockets (placed on their pin centre, as
-JLCPCB's models are). The jacks and the ESP32 were confirmed lined up; **the USB-C and JST sockets still need
-checking** in the preview (USB pins centred on their pads in the top view; each JST pin in the middle of its
-hole in the bottom view). In particular:
-
-- diodes D1–D4 and the LEDs: the cathode band/mark must match the board's silkscreen;
-- Q1–Q3 and U2, U3: pin 1 where the silkscreen dot is;
-- U1: the antenna end hangs off the **top** edge; the module's pads line up with the two rows on the board;
-- the USB-C socket opens at the top edge, the jacks at the left and bottom edges.
-
-Prices and stock change daily: check every part is in stock.
+## Main parts
 
 | Part | LCSC | Class |
 |---|---|---|
@@ -113,7 +84,7 @@ Prices and stock change daily: check every part is in stock.
 | TYPE-C-31-M-12 | C165948 | Extended |
 | DC-005-5A-2.0 jack ×3 | C381116 | Extended |
 | B4B-XH-A, B2B-PH-K-S | C144395, C131337 | Extended |
-| Resistors, capacitors, LEDs, buttons | see the BOM | Basic |
+| Resistors, capacitors, LEDs, buttons | see `scripts/parts.py` | Basic |
 
 The DC-005 jacks use KiCad's generic `BarrelJack_Horizontal` footprint (pins 6 mm and 4.7 mm apart). Check the
 pin layout on C381116's drawing before ordering; any jack that fits a 5.5 × 2.1 mm plug and this footprint will do.
@@ -133,4 +104,5 @@ pin layout on C381116's drawing before ordering; any jack that fits a 5.5 × 2.1
   [`scripts/parts.py`](scripts/parts.py), one line per part with its pad connections.
 - `scripts/`: how it was made. `make.sh` runs them all: `build.py` places the parts and draws the power tracks,
   `route.py` routes the rest (numpy/scipy), `finish.py` adds ground fills and labels, `check.py` checks every
-  connection and writes the JLCPCB files.
+  connection. `make.sh` also writes order files to `fab/`, which isn't published: don't order from them without
+  checking every part's position and rotation in JLCPCB's preview.

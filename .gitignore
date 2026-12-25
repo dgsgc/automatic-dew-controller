@@ -17,6 +17,8 @@ enclosure/out/_*.stl
 
 # PCB build scratch
 hardware/adc-board/work/
+# PCB order files: not published, part rotations unconfirmed
+hardware/adc-board/fab/
 hardware/adc-board/*.kicad_prl
 # Release images for the install page (built without secrets.h by tools/build_release.sh)
 !docs/guide/firmware/*.bin
