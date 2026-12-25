@@ -9,7 +9,7 @@ static const char SETUP_HTML[] = R"HTML(
 const USES={obj:['Refractor objective','Objective',100,10],sec:['RC or SCT secondary','Secondary',100,10],pri:['RC or SCT primary','Primary',40,0],
  guide:['Guide scope or finder','Guide scope',100,10],lens:['Camera lens','Lens',100,10]};
 let S=null,step='name',J=null,V={name:'',ssid:'',pass:'',ap:'',ota:'',cur:'',use:['obj','pri']},KEEP=[null,null],noWifi=false,other=false;
-const ORDER={name:1,wifi:2,join:2,pass:3,straps:4,done:5};
+const ORDER={name:1,wifi:2,join:2,pass:3,straps:4,done:5,ready:5};
 // Already on a home WiFi (set over USB when it was installed): don't ask for it again
 const onWifi=()=>S.wifi==='STA'&&S.net.on&&S.net.on===S.net.ssid&&V.ssid===S.net.on&&!noWifi;
 const page=(h,p,mid,a,b)=>(b?`<div class="top"><button type="button" class="ib bk" data-to="${b}" aria-label="Back">${BACK}</button></div>`:`<div class="top"><div class="brand">${DROP}<span>Dew controller</span></div></div>`)
@@ -30,12 +30,32 @@ const P={
   +field('For updates over WiFi','ota',S.net.ota?'Leave empty to keep the one you have.':'A good idea: it also protects the box’s WiFi settings. Leave empty to keep these updates off.',PW)
   +(S.net.ota?field('The update password you have now','cur','Needed to save.',PW):'')+showpw,next(),onWifi()?'name':'wifi'),
  straps:()=>page('What are the straps on?','This sets a good amount of heat for each. You can change it later.',[0,1].map(i=>`<label class="fld">Strap ${i+1}<select data-use="${i}">${(KEEP[i]?[['keep','Keep as it is ('+KEEP[i]+')']]:[]).concat(Object.keys(USES).map(k=>[k,USES[k][0]]),i?[['none','No second strap']]:[]).map(([k,t])=>`<option value="${k}" ${V.use[i]===k?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`).join(''),next('Save'),'pass'),
- done:()=>{const n=esc(J.name),hs=esc(J.hotspot||J.name),w=esc(J.ssid);return page('Ready to go',w?'Saved. Note the box’s address, then restart it.':'Saved. The box will use its own WiFi.',
+ // Already on the WiFi: the box restarts by itself (finish), then one button opens it
+ done:()=>{const n=esc(J.name),hs=esc(J.hotspot||J.name),w=esc(J.ssid);
+  if(onWifi())return page('Finishing up','This takes about 20 seconds. Keep this page open.','<p class="note" id="slow"></p>','<button class="b main" disabled>One moment…</button>');
+  return page('Nearly there','Your settings are saved.',
   (w?`<div class="rows"><div class="r"><div><b class="addr">${n}.local</b></div><button type="button" class="mini" data-copy>Copy</button></div></div>`:'')+`<ol style="margin-top:20px">`+(w?
-  (onWifi()?`<li>Tap <b>Restart the box</b>, then close this page. Your phone stays on <b>${w}</b>.</li>`:`<li>Tap <b>Restart the box</b>. It joins <b>${w}</b>, and its own WiFi goes away.</li><li>Close this page and put your phone back on <b>${w}</b>.</li>`)+`<li>After about 30 seconds, open <b>${n}.local</b> in your browser and bookmark it.</li>`
-  :`<li>Tap <b>Restart the box</b>, then close this page.</li><li>Join the WiFi called <b>${hs}</b> again, with your new password.</li><li>Open <b>http://192.168.4.1</b> in your browser and bookmark it.</li>`)+'</ol>'
-  +(w?`<p class="note">Doesn’t open? Some Android phones can’t use .local addresses: find ${n} in your router’s list of devices and open its IP address. If the box can’t join, its own WiFi (${hs}) comes back within a minute so you can try again.</p>`:'')+'<p class="note" id="rst">It restarts by itself in 3 minutes if you don’t.</p>',next('Restart the box'));}
+  `<li>Tap <b>Finish</b>. The box joins <b>${w}</b>.</li><li>Put your phone on <b>${w}</b> too.</li><li>Open <b>${n}.local</b> in your browser and bookmark it.</li>`
+  :`<li>Tap <b>Finish</b>.</li><li>Join the WiFi called <b>${hs}</b> again, with your new password.</li><li>Open <b>http://192.168.4.1</b> in your browser and bookmark it.</li>`)+'</ol>'
+  +(w?`<p class="note">If the box can’t join ${w}, its own WiFi (${hs}) comes back so you can try again.</p>`:''),next('Finish'));},
+ ready:()=>page('All set',`Your box is at <b>${esc(J.name)}.local</b>${J.byIp?` or <b>${esc(J.byIp)}</b>`:''}. Bookmark it when it opens.`,'',next('Open your box'))
 };
+// Does this address answer? (It may be another origin, so the reply can't be read.)
+const up=async u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),4000);try{await fetch(u+'/api/status',{mode:'no-cors',cache:'no-store',signal:c.signal});return true;}catch(e){return false;}finally{clearTimeout(t);}};
+async function finish(){
+ let ip='';try{ip=(await get('/api/status')).ip||'';}catch(e){}
+ try{await ask('/api/restart',{x:1});}catch(e){}
+ const at=[addr(J.name),ip?'http://'+ip:location.origin,location.origin];
+ await wait(6000);
+ for(let n=0;;n++){
+  let ok=await Promise.all(at.map(up));
+  if(ok.includes(true)){
+   for(let i=0;i<3&&!ok[0];i++){await wait(1000);ok[0]=await up(at[0]);}   // its name can take a little longer
+   J.url=at[ok.indexOf(true)];J.byIp=ok[0]?'':ip;show('ready');return;}
+  if(n===5)$('#slow').innerHTML=`Taking longer than usual. Check your phone is on <b>${esc(J.ssid)}</b>. If the box can’t join it, its own WiFi (${esc(J.hotspot||J.name)}) comes back so you can try again.`;
+  await wait(1500);
+ }
+}
 function show(s){step=s;app.innerHTML=P[s]();scrollTo(0,0);if(s==='wifi')scan();}
 function check(){   // what's missing on this step, or ''
  if(step==='name'&&!cleanName(V.name))return 'Give the box a name.';
@@ -58,8 +78,9 @@ app.addEventListener('submit',async e=>{
  if(step==='name')show(onWifi()?'pass':'wifi');
  else if(step==='join'){noWifi=false;V.ssid=V.ssid.trim();show('pass');}
  else if(step==='pass')show('straps');
- else if(step==='straps'){b.disabled=true;const r=await save();b.disabled=false;if(r)err.textContent=r;else show('done');}
- else if(step==='done'){b.disabled=true;b.textContent='Restarting…';try{await ask('/api/restart',{x:1});}catch(x){}$('#rst').textContent='Restarting now. Close this page and carry on with the steps above.';}
+ else if(step==='straps'){b.disabled=true;const r=await save();b.disabled=false;if(r)err.textContent=r;else{show('done');if(onWifi())finish();}}
+ else if(step==='done'){b.disabled=true;b.textContent='Finishing…';try{await ask('/api/restart',{x:1});}catch(x){}b.textContent='Done: carry on with step 2';}
+ else if(step==='ready')location.href=J.url;
 });
 app.addEventListener('input',e=>{const t=e.target;if(t.name in V)V[t.name]=t.value;if(t.name==='name')$('#nn').innerHTML=nameNote();});
 app.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(d.use)V.use[+d.use]=t.value;

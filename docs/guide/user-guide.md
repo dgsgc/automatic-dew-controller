@@ -130,8 +130,8 @@ Keep a sensor on each remote until the link has proven itself over a few damp ni
 
 A new box runs its own hotspot, ADC- and the box name, password `adc-setup`. Join it on your phone and the
 setup page opens by itself (or open http://192.168.4.1). It asks for the box name, your home WiFi, your own
-hotspot and update passwords, and what each strap is on; tap **Save**, then **Restart the box**, and it joins your WiFi. If it
-can't join, the setup page comes back on the hotspot. **Set up again** under Settings brings
+hotspot and update passwords, and what each strap is on; tap **Save**, then **Finish**, and it joins your WiFi. (If the box is already on your
+WiFi, it finishes by itself after **Save**, then **Open your box** takes you to its page.) If it can't join, the setup page comes back on the hotspot. **Set up again** under Settings brings
 it back later (it needs the update password once one is set).
 
 ## WiFi and passwords

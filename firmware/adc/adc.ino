@@ -71,7 +71,7 @@
 #define LINK_KEY ""
 #endif
 
-#define FW_VERSION "2.14.1"
+#define FW_VERSION "2.14.2"
 
 // ======================= Fixed configuration =======================
 

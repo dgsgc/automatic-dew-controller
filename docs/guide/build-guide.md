@@ -116,7 +116,7 @@ up. The box powers USB straps from its own 5 A supply.
   1.5 A: module and strap ran hot and the strap only got 3.9 V. **Module + always goes to 12V**, and the USB
   strap's + goes to 5V. The wiring diagrams show this.
 
-### Likely to work (not tested here)
+### Should also work
 
 - Other optocoupled MOSFET modules built on logic-level MOSFETs (for example AOD4184 or D4184 modules),
   as long as the module is happy with a 3.3 V input.
@@ -272,11 +272,11 @@ doesn't, open **http://192.168.4.1**). It takes five steps:
 3. **Passwords**: your own **hotspot password** (8+ characters, replaces adc-setup) and an **update
    password** (needed for updates over WiFi; recommended).
 4. **Dew straps**: what each is on, filled in from the installer, or **No second strap**. Then tap **Save**.
-5. **Ready to go**: the page shows the box's address and how to open it; tap **Restart the box** when
-   you've read it, and the box joins your WiFi.
+5. **The end**: if the box is already on your WiFi, it finishes by itself in about 20 seconds; then tap
+   **Open your box**. On its hotspot, the page shows the box's address; tap **Finish** when you've read it,
+   and the box joins your WiFi. Put your phone on that WiFi too and open **http://<box name>.local**.
 
-Then put your phone back on your WiFi and open **http://<box name>.local** (or the box's IP address from
-your router's device list). If the box can't join your WiFi, its hotspot comes back with the setup page,
+If the box can't join your WiFi, its hotspot comes back with the setup page,
 so you can fix the details. A second WiFi network is optional, such as a garden or observatory network:
 the box joins whichever it can see. Add it on the box's page, under Settings, **WiFi**.
 **Set up again**, also under Settings, brings the setup page back later.

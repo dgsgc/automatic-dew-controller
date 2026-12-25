@@ -78,7 +78,7 @@ core at 80 MHz is too slow for the WiFi password handshake (it timed out every t
   name with 192.168.4.1 and unknown addresses (the phones' "am I online?" checks) redirect there, so joining
   the hotspot on a phone opens the setup page. It asks for the box name, home WiFi (from a scan), a hotspot
   password (required while it's `adc-setup`), an update password, and what each strap is on; then it saves,
-  shows the steps to reach the box's page, and restarts when **Restart the box** is tapped (or after 3 minutes). If the box can't join that WiFi, setup comes back on the hotspot saying so.
+  and finishes. If the phone reached it over home WiFi, the page restarts the box itself, waits for it and shows **Open your box**. On the hotspot it shows the steps to reach the box's page, and the box restarts when **Finish** is tapped (or after 3 minutes). If the box can't join that WiFi, setup comes back on the hotspot saying so.
   **Set up again** on the phone page brings it back.
 - Settings are saved on the board (Preferences): namespace `dew` for the box and strap settings, `net` for
   WiFi, passwords and whether setup is done. Passwords are never sent back by the page or API.

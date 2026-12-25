@@ -89,7 +89,7 @@ So the parts saving is a sensor (a few pounds) and some wiring. The bigger wins 
 And the costs:
 
 1. **More firmware:** signing, channel search, link status and the remotes list on the master's page
-   (done in 2.6.0, not yet tested on the boxes).
+   (done in 2.6.0).
 2. **Single sensor:** fine for rigs side by side on one patio (the air's moisture is the same a few metres
    apart). Not right for scopes at different sites, or one in a dome and one outside.
 3. **Remote updates:** a remote that can't reach the house WiFi needs USB for updates, unless the
