@@ -79,10 +79,9 @@ Most people should use the installer on the build guide page. To change the code
 
 ## Status
 
-Built and in use on two scopes (a 12V two-strap box and a USB one-strap box). The original ESP32 and the
-ESP32-C3 are tested on hardware, and the S3 and S2 have passed a full install and setup on bare boards
-(press the RESET button once after installing). The
-PCB is designed but not yet ordered.
+Built and in use on two scopes (a 12V two-strap box and a USB one-strap box). They run on the
+original ESP32 and the ESP32-C3. The S3 and S2 install and set up fully (press the RESET button once after
+installing). Not tested: an S3 or S2 with a sensor and straps, and the PCB, which is designed but not yet ordered.
 
 ## Licence
 

@@ -4,7 +4,7 @@ A small box on the telescope that switches one or two dew heater straps on and o
 measuring how close the air is to its dew point. You check it and change its settings from your phone.
 It works with ordinary 12V straps and with USB (5V) straps.
 
-This guide uses the parts that have been built and tested on two rigs (an RC6 with two 12V straps, and a
+This guide uses the parts in use on two rigs (an RC6 with two 12V straps, and a
 102ED refractor with a USB strap). Where a different part will very likely work, it says so. Where one
 won't, it says that too.
 
@@ -56,13 +56,13 @@ and bill of materials for each version.
 ### Which ESP32
 
 - **Recommended: an ESP32 DevKit** with the original ESP32 chip on an **ESP32-WROOM-32** module (4 MB),
-  usually sold as "ESP32 DevKit V1" or "ESP32-DevKitC". The 38-pin board was tested; the 30-pin version has
-  the same GPIO numbers and also works. Buy one with the headers already soldered. It has a proper antenna
+  usually sold as "ESP32 DevKit V1" or "ESP32-DevKitC". The 38-pin and 30-pin versions have
+  the same GPIO numbers. Buy one with the headers already soldered. It has a proper antenna
   and big, labelled pins.
-- **Alternative: an ESP32-C3 Super Mini**, if space is tight. Same firmware, but its antenna is poor: on the
-  test rig it held WiFi at about −80 dBm from the house, which is usable but weak. Fine near the router, or
+- **Alternative: an ESP32-C3 Super Mini**, if space is tight. Same firmware, but its antenna is poor: on one
+  of our scopes it held WiFi at about −80 dBm from the house, which is usable but weak. Fine near the router, or
   if you don't need WiFi at the scope (the box works without it).
-- **Also supported (installed and set up on bare boards, not yet built into a box):** ESP32-S3 boards
+- **Also supported (they install and set up fully; not tested with a sensor and straps):** ESP32-S3 boards
   (DevKitC-1, S3 Super Mini, Waveshare S3-Zero), and ESP32-S2 boards (LOLIN S2 Mini, Saola-1); press
   RESET once after installing,
   or any board with one of these chips and 4 MB of flash whose pins come out (see
@@ -89,20 +89,20 @@ up. The box powers USB straps from its own 5 A supply.
 | Part | Qty | Notes |
 |---|---|---|
 | **ESP32 DevKit** (original ESP32, WROOM-32 module, 4 MB; recommended) or **ESP32-C3 Super Mini** | 1 | See "Which ESP32" above. Buy one with the headers already soldered if you can |
-| **SHT31-D breakout** (I2C, 3.3 V) | 1 | Tested. Has a built-in heater the firmware uses to dry it. A **BME280** also works (not a BMP280: it has no humidity sensor). **Salt-test it before fitting** (section 7) and never clean either with IPA |
-| **5V buck module**, fixed output, "12V/24V to 5V 5A", with screw terminals | 1 | Tested. Powers the ESP32 and any USB straps. **Check it reads 5.0–5.2 V before connecting anything.** For a box with only 12V straps, a small Mini-360 set to 5.0 V also works (the ESP32 draws about 0.25 A), but not for USB straps |
+| **SHT31-D breakout** (I2C, 3.3 V) | 1 | Has a built-in heater the firmware uses to dry it. A **BME280** also works (not a BMP280: it has no humidity sensor). **Salt-test it before fitting** (section 7) and never clean either with IPA |
+| **5V buck module**, fixed output, "12V/24V to 5V 5A", with screw terminals | 1 | Powers the ESP32 and any USB straps. **Check it reads 5.0–5.2 V before connecting anything.** For a box with only 12V straps, a small Mini-360 set to 5.0 V also works (the ESP32 draws about 0.25 A), but not for USB straps |
 | **Panel DC jack**, 5.5 × 2.1 mm | 1 | Or a cable gland and a fixed lead. Match your power leads |
 | **Wago 221 lever connectors** | 2–5 | One group for 12V, one for GND, one for 5V if you have USB straps. The wiring sheet for your version says which sizes (221-413 3-way, 221-415 5-way) and how many. Inside our printed cases the wiring is shorter, so two small ones are enough: see `enclosure/README.md` |
 | **Hook-up wire** | | 20 AWG for 12V, GND and strap wires; 22–26 AWG (or Dupont jumpers) for the sensor and PWM wires |
 | **Case** | 1 | One of ours (section 9) printed in PETG, or a small plastic project box. Not PLA: it softens on a black tube in the sun. Sensor outside the box, in a hood open at the bottom |
 | Inline blade fuse | optional | Fit a 5 A one **unless** the 12V port you plug into is already fused, as on most power boxes |
-| 470 µF 25 V capacitor | optional | Across 12V and GND, only if the ESP32 resets when straps switch. Neither test box needed one: the buck module already has 470 µF + 100 µF on its output |
+| 470 µF 25 V capacitor | optional | Across 12V and GND, only if the ESP32 resets when straps switch. The buck module already has 470 µF + 100 µF on its output |
 
 ### Per channel
 
 | Part | Qty | Notes |
 |---|---|---|
-| **LR7843 MOSFET module**, optocoupled | 1 | Tested. Green terminals: PWM and GND (from the ESP32). Blue terminals: **+**, **LOAD**, **−**. Usually sold in packs of 4. Terminal names vary a little by seller: match them by job |
+| **LR7843 MOSFET module**, optocoupled | 1 | Green terminals: PWM and GND (from the ESP32). Blue terminals: **+**, **LOAD**, **−**. Usually sold in packs of 4. Terminal names vary a little by seller: match them by job |
 | **12V strap**, or a **USB strap** with a **USB-A female socket** (breakout or panel type) | 1 | A USB socket means the strap's plug stays as it is. For 12V straps, hardwire the lead through a cable gland (PG7 suits 3–6.5 mm cable) or fit an RCA or 2.1 mm socket |
 | Cable gland PG7 | 1 | For a hardwired strap lead |
 
@@ -112,7 +112,7 @@ up. The box powers USB straps from its own 5 A supply.
   gate to switch fully on; a 3.3 V ESP32 pin leaves it half on and hot.
 - **A BMP280** sensor: no humidity, so no dew point. It looks almost identical to a BME280.
 - **Feeding an LR7843 module's + from 5V** (for a USB strap): the module drives its MOSFET from its own +
-  terminal, so at 5 V the MOSFET only half switches on. On the test box this left 0.81 V across it at
+  terminal, so at 5 V the MOSFET only half switches on. On our box this left 0.81 V across it at
   1.5 A: module and strap ran hot and the strap only got 3.9 V. **Module + always goes to 12V**, and the USB
   strap's + goes to 5V. The wiring diagrams show this.
 
@@ -219,7 +219,7 @@ each.
    WiFi, a hotspot password (8+ characters) and an update password, so the box starts with them. Without
    it, set them on the box's page (section 8). Keep this file private: don't share or publish it.
 4. Board settings:
-   - DevKit: **ESP32 Dev Module**, upload speed **115200** (faster speeds failed on the test board).
+   - DevKit: **ESP32 Dev Module**, upload speed **115200** (faster speeds can fail).
    - C3 Super Mini: **ESP32C3 Dev Module**, with **USB CDC On Boot: Enabled**. Press its RST button after
      uploading.
    - S3 or S2: **ESP32S3 / ESP32S2 Dev Module**, with **USB CDC On Boot: Enabled**.
@@ -249,7 +249,7 @@ test is cheap and accurate:
    **75% RH**.
 4. A good sensor reads **72–78%**. A leak can only make it read lower, never higher.
 
-A BME280 on the test rig read well above 75% after being cleaned with IPA, and was retired. The SHT31-D
+One of our BME280s read well above 75% after being cleaned with IPA, and was retired. The SHT31-D
 read 70% in a leaky bag and was accepted.
 
 ---

@@ -1,6 +1,6 @@
 # Feasibility: one master box driving remote strap boxes wirelessly
 
-> **Design notes.** Sharing readings between boxes (master and remote) works in the firmware but is hidden on the box's page for now, while it's proven over more nights. These notes record how it was designed and bench tested on two boxes, one on an RC6 and one on a 102ED refractor.
+> **Design notes.** Sharing readings between boxes (master and remote) works in the firmware but is hidden on the box's page for now, while it's proven over more nights. These notes record how it was designed and run on two boxes, one on an RC6 and one on a 102ED refractor.
 
 **Question (4 Dec 2026):** could one box with the sensor (like the RC6 box) send wireless commands to other
 strap boxes (like the 102ED box), so the remotes need fewer parts and everything is monitored in one place?
