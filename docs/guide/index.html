@@ -332,7 +332,8 @@ footer .fbottom p:last-child { margin-bottom: 0; }
     <esp-web-install-button manifest="firmware/manifest.json"><button slot="activate" type="button">Install ADC firmware <span id="fwver"></span></button>
      <span slot="unsupported" class="ires err">This browser can't reach USB devices: use Chrome or Edge on a computer.</span>
      <span slot="not-allowed" class="ires err">Installing needs the page opened from its https web address.</span></esp-web-install-button><span class="ires small" id="instres" aria-live="polite"></span></li>
-   <li><b>Put your answers on the box.</b> Close the install window first, then pick the same port. The box takes the strap names, power limits and box name from <a href="#yours">Your build</a> and restarts.<br>
+   <li><b>Put your answers on the box.</b> Close the install window first, then pick the same port. The box takes this name, and the strap names and power limits from <a href="#yours">Your build</a>, then restarts.
+    <div class="qs" style="margin:10px 0 12px"><label class="seg"><span class="label">Box name</span><input id="i-name" maxlength="24" placeholder="e.g. adc-rc6" autocapitalize="none" spellcheck="false" required></label></div>
     <button type="button" class="ibtn" id="apply">Send settings to the box</button><span class="ires small" id="applyres" aria-live="polite"></span></li>
    <li><b>Choose its Wi-Fi.</b> Still plugged in: the box looks for networks, you pick yours and type its password here, so your phone never has to change networks. The password goes down the USB cable to the box and nowhere else. Using it without Wi-Fi? Skip this step.
     <div id="wifiusb"></div></li>
@@ -577,7 +578,9 @@ for(const i of [0,1]){
  sel.value=qa.u[i];
  sel.addEventListener('change',()=>{qa.u[i]=sel.value;questions()});
 }
-$('q-name').value=qa.name;
+// The box name is asked in Your build and again in the install steps: the two boxes always match.
+const NAMES=[$('q-name'),$('i-name')];
+NAMES.forEach(e=>{e.value=qa.name;});
 // the box name: lower-case letters, numbers and hyphens (it's the hostname and the hotspot's name)
 const cleanName=v=>v.trim().toLowerCase().replace(/[\s_]+/g,'-').replace(/[^a-z0-9-]/g,'').slice(0,24);
 // The box's hotspot: ADC-<name>, or the name alone if it starts with adc (as the firmware does)
@@ -585,12 +588,17 @@ function apName(nm){return /^adc/i.test(nm)?nm:'ADC-'+nm;}
 function nameNote(){
  const nm=cleanName(qa.name);
  document.querySelectorAll('.bxn,.bxh').forEach(e=>{if(!e.dataset.d)e.dataset.d=e.textContent;e.textContent=nm?(e.classList.contains('bxh')?apName(nm):nm):e.dataset.d;});
- $('q-name').classList.toggle('need',!nm&&$('q-name').dataset.tried==='1');
+ NAMES.forEach(e=>e.classList.toggle('need',!nm&&$('i-name').dataset.tried==='1'));
  $('q-namenote').innerHTML=nm?'<b>Box name '+esc(nm)+'</b>: its page is at '+esc(nm)+'.local, and its hotspot shows as <b>'+esc(apName(nm))+'</b> in the Wi-Fi list.'
   :'<b class="warnt">Box name needed</b>: it\'s the name you look for in the Wi-Fi list and the box\'s web address.';
 }
-$('q-name').addEventListener('input',()=>{qa.name=$('q-name').value;store.set('adc-qa',JSON.stringify(qa));nameNote();});
-$('q-name').addEventListener('blur',()=>{const nm=cleanName(qa.name);if(nm!==qa.name){qa.name=nm;$('q-name').value=nm;store.set('adc-qa',JSON.stringify(qa));}nameNote();});
+function setName(v,from){qa.name=v;NAMES.forEach(e=>{if(e!==from)e.value=v;});store.set('adc-qa',JSON.stringify(qa));
+ if(cleanName(v)&&$('i-name').dataset.tried==='1'){delete $('i-name').dataset.tried;note($('applyres'));$('applyres').textContent='';}
+ nameNote();}
+NAMES.forEach(e=>{
+ e.addEventListener('input',()=>setName(e.value,e));
+ e.addEventListener('blur',()=>{const nm=cleanName(qa.name);if(nm!==qa.name)setName(nm);});
+});
 nameNote();
 
 function render(){
@@ -859,7 +867,7 @@ function adcsetLine(){
 $('apply').addEventListener('click',async()=>{
  await stopWatch();
  const out=$('applyres');note(out);
- if(!cleanName(qa.name)){$('q-name').dataset.tried='1';nameNote();fail(out,'Give the box a name first, in <a href="#yours">Your build</a>.',true);$('q-name').focus();$('q-name').scrollIntoView({block:'center'});return;}
+ if(!cleanName(qa.name)){$('i-name').dataset.tried='1';nameNote();fail(out,'Give the box a name first.',true);$('i-name').focus();$('i-name').scrollIntoView({block:'center'});return;}
  let port;
  try{port=await getPort();}catch(e){out.textContent='No port chosen.';return;}
  try{await port.open({baudRate:115200});}catch(e){fail(out,'Couldn\'t open the port ('+(e&&e.message||e)+'). Close the install window, the Arduino IDE\'s Serial Monitor or any other page using it, then try again.');return;}

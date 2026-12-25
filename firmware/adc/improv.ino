@@ -115,6 +115,7 @@ void keepWifi(const String& ssid, const String& pass) {
   strlcpy(net.ssid, ssid.c_str(), sizeof net.ssid);
   strlcpy(net.pass, pass.c_str(), sizeof net.pass);
   saveNet();
+  saveSetup();   // WiFi alone isn't the whole setup: a new box still shows its setup page
 }
 
 // Try the new WiFi details; keep them if they work, or if that network isn't in

@@ -71,7 +71,7 @@
 #define LINK_KEY ""
 #endif
 
-#define FW_VERSION "2.14.0"
+#define FW_VERSION "2.14.1"
 
 // ======================= Fixed configuration =======================
 
@@ -206,8 +206,10 @@ void loadNet() {
     strlcpy(net.ap, prefs.getString("ap", net.ap).c_str(), sizeof net.ap);
     strlcpy(net.ota, prefs.getString("ota", net.ota).c_str(), sizeof net.ota);
     strlcpy(net.link, prefs.getString("link", net.link).c_str(), sizeof net.link);
-    // Boxes from before 2.11.0 have no "done": one with home WiFi is set up.
-    setupDone = prefs.isKey("done") ? prefs.getBool("done") : net.ssid[0] != 0;
+    // No "done" saved: a box from before 2.11.0, or one whose WiFi was set over USB with
+    // 2.14.0, which skipped the setup page. It's set up if it has its own hotspot password.
+    setupDone = prefs.isKey("done") ? prefs.getBool("done")
+                                    : net.ssid[0] && strlen(net.ap) >= 8 && strcmp(net.ap, "adc-setup") != 0;
     setupCheck = prefs.getBool("chk", false);
     prefs.end();
   } else {
