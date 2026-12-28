@@ -206,15 +206,6 @@ table.spec { width: 100%; border-collapse: collapse; font-size: 16px; margin-top
 figure.diag { margin: 22px 0 0; }
 figure.diag img { width: 100%; height: auto; display: block; border-radius: var(--r); border: 1px solid var(--line); background: #0f1216; }
 figure.diag figcaption { font-size: 14px; color: var(--text2); margin-top: 8px; }
-a.zoom { display: block; cursor: zoom-in; position: relative; }
-a.zoom::after { content: "⤢"; position: absolute; right: 10px; bottom: 10px; width: 30px; height: 30px; border-radius: 8px;
-  display: grid; place-items: center; font-size: 17px; color: var(--text); background: rgba(15,18,22,.75); border: 1px solid var(--line); opacity: .85; }
-dialog#zoom { width: min(96vw, 1500px); max-height: 94vh; padding: 0; border: 1px solid var(--line); border-radius: var(--r);
-  background: #0f1216; color: var(--text); box-shadow: 0 30px 80px rgba(0,0,0,.7); overflow: auto; }
-dialog#zoom::backdrop { background: rgba(5,7,9,.82); }
-dialog#zoom img { display: block; width: 100%; height: auto; cursor: zoom-out; }
-dialog#zoom .zbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; font-size: 14.5px; color: var(--text2); position: sticky; bottom: 0; background: #0f1216; }
-dialog#zoom .zbar button { background: none; border: 1px solid var(--line); color: var(--text2); border-radius: 8px; width: 34px; height: 34px; font-size: 22px; line-height: 1; cursor: pointer; flex: none; }
 
 /* the tool's short name above the headline, as on the suite home */
 .short { display: flex; align-items: center; gap: 16px; margin: 0; text-decoration: none; }
@@ -345,10 +336,10 @@ footer .fbottom p:last-child { margin-bottom: 0; }
   <div class="wrap">
     <h2>Features</h2>
     <div class="feats">
-      <article class="feat"><a class="shot zoom" href="img/status.jpg" aria-label="Show larger: The box's page: 3.4 degrees above the dew point and Keeping dew off, with the secondary strap at 72% and the primary at its 40% limit"><img src="img/status.jpg" width="600" height="1298" alt="The box's page: 3.4 degrees above the dew point and Keeping dew off, with the secondary strap at 72% and the primary at its 40% limit" loading="lazy"></a><div><h3>Heat only when it's needed</h3><p>On a dry night the straps stay off. As the air nears its dew point the power rises, reaching full when dew is close. Less drain on your battery, and no needless warmth near the optics.</p></div></article>
-      <article class="feat"><a class="shot zoom" href="img/settings.jpg" aria-label="Show larger: One strap's settings: its name, the most heat it gets, when it starts warming and its gentle warmth"><img src="img/settings.jpg" width="600" height="1298" alt="One strap's settings: its name, the most heat it gets, when it starts warming and its gentle warmth" loading="lazy"></a><div><h3>Each strap its own limits</h3><p>Name each strap and set the most heat it gets and a gentle all-night warmth. An RC or SCT's primary can stay at 40% so it doesn't stir up tube currents, while the secondary gets all it needs.</p></div></article>
-      <article class="feat"><a class="shot zoom" href="img/failsafe.jpg" aria-label="Show larger: The box's page after a sensor failure: Sensor not working in red, with each strap on fixed heat, up to its own limit"><img src="img/failsafe.jpg" width="600" height="1298" alt="The box's page after a sensor failure: Sensor not working in red, with each strap on fixed heat, up to its own limit" loading="lazy"></a><div><h3>Fails safe</h3><p>If the sensor fails, the straps run at a steady fallback power instead of going off. A soaked sensor dries itself with its own heater.</p></div></article>
-      <article class="feat"><a class="shot zoom" href="img/night.jpg" aria-label="Show larger: The box's page in the red Night view"><img src="img/night.jpg" width="600" height="1298" alt="The box's page in the red Night view" loading="lazy"></a><div><h3>On your phone</h3><p>No app: open the box's page in any browser, on your home Wi-Fi or on the box's own hotspot in the field. The red Night view keeps your eyes dark-adapted.</p></div></article>
+      <article class="feat"><div class="shot"><img src="img/status.jpg" width="600" height="1298" alt="The box's page: 3.4 degrees above the dew point and Keeping dew off, with the secondary strap at 72% and the primary at its 40% limit" loading="lazy"></div><div><h3>Heat only when it's needed</h3><p>On a dry night the straps stay off. As the air nears its dew point the power rises, reaching full when dew is close. Less drain on your battery, and no needless warmth near the optics.</p></div></article>
+      <article class="feat"><div class="shot"><img src="img/settings.jpg" width="600" height="1298" alt="One strap's settings: its name, the most heat it gets, when it starts warming and its gentle warmth" loading="lazy"></div><div><h3>Each strap its own limits</h3><p>Name each strap and set the most heat it gets and a gentle all-night warmth. An RC or SCT's primary can stay at 40% so it doesn't stir up tube currents, while the secondary gets all it needs.</p></div></article>
+      <article class="feat"><div class="shot"><img src="img/failsafe.jpg" width="600" height="1298" alt="The box's page after a sensor failure: Sensor not working in red, with each strap on fixed heat, up to its own limit" loading="lazy"></div><div><h3>Fails safe</h3><p>If the sensor fails, the straps run at a steady fallback power instead of going off. A soaked sensor dries itself with its own heater.</p></div></article>
+      <article class="feat"><div class="shot"><img src="img/night.jpg" width="600" height="1298" alt="The box's page in the red Night view" loading="lazy"></div><div><h3>On your phone</h3><p>No app: open the box's page in any browser, on your home Wi-Fi or on the box's own hotspot in the field. The red Night view keeps your eyes dark-adapted.</p></div></article>
       <article class="feat"><div class="shot ninashot"><div class="ninacard" role="img" aria-label="What N.I.N.A. sees for a two-strap box named adc-rc6">
         <div class="nchead">What N.I.N.A. sees</div>
         <div class="ncdev"><b>adc-rc6 Switch</b><span>Alpaca</span></div>
@@ -357,7 +348,7 @@ footer .fbottom p:last-child { margin-bottom: 0; }
         <div class="ncdev"><b>adc-rc6 Conditions</b><span>Alpaca</span></div>
         <div class="ncrow ro"><span>Temperature · Humidity · Dew point</span><b>FITS</b></div>
       </div></div><div><h3>Works with N.I.N.A.</h3><p>The box speaks ASCOM Alpaca, so N.I.N.A. finds it on the network with no driver: each strap's power, and the temperature, humidity and dew point.</p></div></article>
-      <article class="feat"><a class="shot zoom" href="img/install.jpg" aria-label="Show larger: The build guide's firmware step in a browser: detect the board, install the firmware, name the box and choose its Wi-Fi"><img src="img/install.jpg" width="1280" height="800" alt="The build guide's firmware step in a browser: detect the board, install the firmware, name the box and choose its Wi-Fi" loading="lazy"></a><div><h3>Installs from your browser</h3><p>No Arduino IDE: plug the ESP32 into a computer, open the build guide in Chrome or Edge and install. The page puts the box on your Wi-Fi over the same cable, then you finish on your phone.</p></div></article>
+      <article class="feat"><div class="shot"><img src="img/install.jpg" width="1280" height="800" alt="The build guide's firmware step in a browser: detect the board, install the firmware, name the box and choose its Wi-Fi" loading="lazy"></div><div><h3>Installs from your browser</h3><p>No Arduino IDE: plug the ESP32 into a computer, open the build guide in Chrome or Edge and install. The page puts the box on your Wi-Fi over the same cable, then you finish on your phone.</p></div></article>
     </div>
   </div>
 </section>
@@ -506,24 +497,6 @@ footer .fbottom p:last-child { margin-bottom: 0; }
   h.querySelectorAll('nav a').forEach(function (a) { a.addEventListener('click', function () { set(false); }); });
   document.addEventListener('click', function (e) { if (!h.contains(e.target)) set(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
-})();
-</script>
-<dialog id="zoom" aria-label="Larger picture"><img alt=""><div class="zbar"><span id="zoomCap"></span><button type="button" id="zoomClose" aria-label="Close">×</button></div></dialog>
-<script>
-(() => {
-  const d = document.getElementById("zoom");
-  if (!d || typeof d.showModal !== "function") return;
-  const img = d.querySelector("img"), cap = document.getElementById("zoomCap");
-  document.querySelectorAll("a.zoom").forEach(a => a.addEventListener("click", e => {
-    e.preventDefault();
-    img.src = a.href; img.alt = a.querySelector("img").alt;
-    const h = a.parentElement.querySelector("h3"); cap.textContent = h ? h.textContent : "";
-    d.showModal(); d.scrollTop = 0;
-  }));
-  const close = () => d.close();
-  document.getElementById("zoomClose").addEventListener("click", close);
-  img.addEventListener("click", close);
-  d.addEventListener("click", e => { if (e.target === d) close(); });
 })();
 </script>
 <script src="build/case/mini.js" defer></script>
